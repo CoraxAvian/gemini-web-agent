@@ -1,6 +1,6 @@
 # Web AI Local Code Agent
 
-Turns any web AI chat interface (Google Search AI, Gemini, ChatGPT, Claude) into an autonomous local software engineering agent with zero API keys—powered by a persistent Chrome Native Messaging host.
+Turns the Google search web AI chat interface into an autonomous local software engineering agent with zero API keys—powered by a persistent Chrome Native Messaging host.
 
 ## Features
 - **Persistent Native Bridge (`connectNative`):** Sub-10ms local execution with automatic reconnect.
