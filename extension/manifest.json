@@ -8,8 +8,8 @@
     "scripting"
   ],
   "host_permissions": [
-    "*://*about:sanitized*",
-    "*://*.google.gr/*"
+    "https://*about:sanitized*",
+    "https://*.google.gr/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -17,8 +17,8 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*about:sanitized*",
-        "*://*.google.gr/*"
+        "https://*about:sanitized*",
+        "https://*.google.gr/*"
       ],
       "js": [
         "content.js"
