@@ -1,7 +1,7 @@
 document.getElementById('la-bar')?.remove(); document.getElementById('la-cc-css')?.remove();
 let state = { mode: localStorage.getItem('la_mode') || 'auto', autoSend: true, todosOpen: false, seen: new WeakSet() };
 const el = (t, st, txt) => { const e = document.createElement(t); if (st) Object.assign(e.style, st); if (txt) e.textContent = txt; return e; };
-const bar = el('div', { display:'flex', alignItems:'center', justifyContent:'center', gap:'20px', padding:'6px 12px', position:'fixed', bottom:'6px', left:'50%', transform:'translateX(-50%)', width:'min(760px, 92vw)', boxSizing:'border-box', zIndex:'2147483647', background:'transparent', fontSize:'12px', color:'#9aa0a6', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' });
+const bar = el('div', { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'6px 14px', position:'fixed', bottom:'6px', left:'50%', transform:'translateX(-50%)', width:'min(760px, 92vw)', boxSizing:'border-box', zIndex:'2147483647', background:'transparent', fontSize:'12px', color:'#9aa0a6', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' });
 bar.id = 'la-bar';
 const cwdIn = el('input', { display:'none' }); cwdIn.value = localStorage.getItem('la_cwd') || '~/Desktop';
 const leftGrp = el('div', { display:'flex', alignItems:'center', gap:'14px' });
