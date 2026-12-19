@@ -23,13 +23,13 @@ function renderCard(b, p) {
   const nl = '\n';
   const icons = { bash:'›_', grep:'⌕', tree:'⌕', ls:'⌕', read_file:'▤', read_files:'▤', edit_file:'✎', write_file:'✎' };
   const map = { bash:'Ran a command', sandbox:'Tested app in sandbox', read_file:'Read '+(p.path||'file'), read_files:'Read files', edit_file:'Edited '+(p.path||'file'), write_file:'Wrote '+(p.path||'file'), ls:'Listed '+(p.path||'.'), tree:'Scanned tree', grep:'Searched '+(p.pattern||'code') };
-  const c = el('div', { margin:'10px 0', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif', fontSize:'13px', color:'#8e8ea0' });
+  const c = el('div', { margin:'10px 0', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif', fontSize:'13px', fontFamily:'ui-monospace,monospace', color:'#8e8ea0' });
   const top = el('div', { display:'inline-flex', alignItems:'center', gap:'7px', cursor:'pointer', userSelect:'none' });
   
-  const fn = (p.path || '').split('/').pop(); const desc = p.label || (p.tool === 'bash' ? 'Ran ' + (p.command || '').slice(0, 52) : p.tool === 'read_file' ? 'Read ' + (fn || 'file') : p.tool === 'edit_file' ? 'Edited ' + (fn || 'file') : p.tool === 'write_file' ? 'Wrote ' + (fn || 'file') : (map[p.tool] || p.tool)); const lbl = el('span', { color:'#9aa0a6', fontSize:'13px' }, desc);
+  const fn = (p.path || '').split('/').pop(); const desc = p.label || (p.tool === 'bash' ? 'Ran ' + (p.command || '').slice(0, 52) : p.tool === 'read_file' ? 'Read ' + (fn || 'file') : p.tool === 'edit_file' ? 'Edited ' + (fn || 'file') : p.tool === 'write_file' ? 'Wrote ' + (fn || 'file') : (map[p.tool] || p.tool)); const lbl = el('span', { color:'#9aa0a6', fontSize:'13px', fontFamily:'ui-monospace,monospace' }, desc);
   const bd = el('div', { display:'none', marginTop:'6px', padding:'8px', background:'rgba(20,22,28,0.85)', borderRadius:'8px', fontSize:'11px', fontFamily:'monospace' });
   top.onclick = () => { bd.style.display = bd.style.display === 'none' ? 'block' : 'none'; };
-  lbl.textContent += " ›"; top.append(lbl); c.append(top, bd);
+  lbl.textContent += " ⌄"; top.append(lbl); c.append(top, bd);
   let w = b; for (let i = 0; i < 6 && w.parentElement && w.parentElement.innerText.length < b.innerText.length + 300; i++) { w = w.parentElement; if ((w.innerText || '').includes('Use code with caution')) break; }
   w.replaceWith(c);
   const ex = () => { p.cwd = cwdIn.value.trim() || '~/Desktop'; chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:p }, r => { if (r.error) lbl.style.color = '#f87171'; bd.textContent = ''; bd.append(el('pre', { margin:'0', whiteSpace:'pre-wrap', color:'#94a3b8', maxHeight:'140px', overflow:'auto' }, (r.output || r.entries || r.tree || r.status || r.content || r.files || r.matches || r.error || '').slice(0, 500))); sendChat(nl + 'Tool Output:' + nl + bt + 'json' + nl + JSON.stringify(r, null, 2) + nl + bt + nl + 'Continue autonomously: output ONLY the next JSON tool block if more steps remain, or summarize if completely done.', state.autoSend); }); };
