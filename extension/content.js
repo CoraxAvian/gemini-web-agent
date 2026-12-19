@@ -1,9 +1,9 @@
 document.getElementById('la-bar')?.remove(); document.getElementById('la-cc-css')?.remove(); document.getElementById('la-cc-css')?.remove();
-let state = { mode: localStorage.getItem('la_mode') || 'auto', autoSend: true, todosOpen: false, seen: new WeakSet() };
+let state = { mode: (sessionStorage.getItem('la_mode') || localStorage.getItem('la_mode')) || 'auto', autoSend: true, todosOpen: false, seen: new WeakSet(), steps: 0, maxSteps: 4 };
 const el = (t, st, txt) => { const e = document.createElement(t); if (st) Object.assign(e.style, st); if (txt) e.textContent = txt; return e; };
 const bar = el('div', { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'6px 14px', position:'fixed', bottom:'6px', left:'50%', transform:'translateX(-50%)', width:'min(760px, 92vw)', boxSizing:'border-box', zIndex:'2147483647', background:'transparent', fontSize:'12px', color:'#9aa0a6', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' });
 bar.id = 'la-bar';
-const cwdIn = el('input', { display:'none' }); cwdIn.value = localStorage.getItem('la_cwd') || '~/Desktop';
+const cwdIn = el('input', { display:'none' }); cwdIn.value = (sessionStorage.getItem('la_cwd') || localStorage.getItem('la_cwd')) || '~/Desktop';
 const leftGrp = el('div', { display:'flex', alignItems:'center', gap:'14px' });
 const plusBtn = el('button', { background:'transparent', color:'#9aa0a6', border:'1px solid #3c4043', borderRadius:'50%', width:'22px', height:'22px', cursor:'pointer', fontSize:'14px', lineHeight:'1', display:'inline-flex', alignItems:'center', justifyContent:'center' }, '+');
 bar.style.fontFamily = 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace';
@@ -21,7 +21,7 @@ modeBtn.style.color = '#8ab4f8'; startBtn.style.borderColor = 'rgba(138,180,248,
 rightGrp.append(modeBtn, startBtn, dot);
 const pop = el('div', { display:'none', position:'absolute', bottom:'34px', left:'8px', width:'230px', background:'#252629', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'14px', padding:'6px', boxShadow:'0 12px 32px rgba(0,0,0,0.55)', color:'#e8eaed', fontSize:'13px' });
 const addPopItem = (ico, txt, rTxt, fn) => { const r = el('div', { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 10px', borderRadius:'8px', cursor:'pointer' }); r.onmouseenter = () => r.style.background = 'rgba(255,255,255,0.06)'; r.onmouseleave = () => r.style.background = 'transparent'; const l = el('span', {}, ico + '  ' + txt); const rt = el('span', { color:'#9aa0a6', fontSize:'12px' }, rTxt || ''); r.append(l, rt); r.onclick = e => { e.stopPropagation(); pop.style.display = 'none'; fn(); }; pop.appendChild(r); return rt; };
-addPopItem('📁', 'Add folder', '', () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); localStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); syncBranch(); } });
+addPopItem('📁', 'Add folder', '', () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); sessionStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); syncBranch(); } });
 addPopItem('[/]', 'Load AGENT.md', '', () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'init_agent_md', cwd:cwdIn.value } }, r => alert(r.status || r.error)));
 addPopItem('↺', 'Rewind last edit', '', () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'rewind', cwd:cwdIn.value } }, r => alert(r.status || r.error)));
 const permVal = addPopItem('🛡', 'Permission mode', (state.mode[0].toUpperCase() + state.mode.slice(1)) + ' ›', () => modeBtn.click());
@@ -43,9 +43,9 @@ document.addEventListener('keydown', e => {
     '/rewind': () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'rewind', cwd:cwdIn.value } }, r => alert(r.status || r.error)),
     '/init': () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'init_agent_md', cwd:cwdIn.value } }, r => alert(r.status || r.error)),
     '/compact': () => setTimeout(() => sendChat('Summarize our progress, modified files, and remaining tasks into a concise 5-bullet checkpoint so we can continue cleanly.', true), 50),
-    '/auto': () => { state.mode='auto'; localStorage.setItem('la_mode','auto'); modeBtn.textContent='Auto ⌄'; permVal.textContent='Auto ›'; },
-    '/confirm': () => { state.mode='confirm'; localStorage.setItem('la_mode','confirm'); modeBtn.textContent='Confirm ⌄'; permVal.textContent='Confirm ›'; },
-    '/plan': () => { state.mode='plan'; localStorage.setItem('la_mode','plan'); modeBtn.textContent='Plan ⌄'; permVal.textContent='Plan ›'; }
+    '/auto': () => { state.mode='auto'; sessionStorage.setItem('la_mode','auto'); modeBtn.textContent='Auto ⌄'; permVal.textContent='Auto ›'; },
+    '/confirm': () => { state.mode='confirm'; sessionStorage.setItem('la_mode','confirm'); modeBtn.textContent='Confirm ⌄'; permVal.textContent='Confirm ›'; },
+    '/plan': () => { state.mode='plan'; sessionStorage.setItem('la_mode','plan'); modeBtn.textContent='Plan ⌄'; permVal.textContent='Plan ›'; }
   };
   if (cmds[cmd]) {
     e.preventDefault(); e.stopImmediatePropagation();
@@ -58,11 +58,11 @@ document.addEventListener('keydown', e => {
 document.body.appendChild(bar);
 plusBtn.onclick = e => { e.stopPropagation(); pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; };
 document.addEventListener('click', () => pop.style.display = 'none');
-dirLbl.onclick = () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); localStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); } };
+dirLbl.onclick = () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); sessionStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); } };
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.top = (r.bottom + 4) + 'px'; bar.style.bottom = 'auto'; bar.style.left = (r.left + r.width / 2) + 'px'; bar.style.width = r.width + 'px'; bar.style.justifyContent = 'space-between'; } }, 200);
 const modes = [['auto','⏵⏵ accept edits on','Auto ›'],['confirm','⏵ ask before edits','Confirm ›'],['plan','⏸ plan mode on','Plan ›']]; modeBtn.style.color = '#d97757'; modeBtn.textContent = modes.find(m => m[0] === state.mode)[1]; modeBtn.style.color='#8ab4f8'; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1]; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1];
-modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; localStorage.setItem('la_mode', state.mode); modeBtn.textContent = modes[i][1]; permVal.textContent = modes[i][2]; };
+modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; sessionStorage.setItem('la_mode', state.mode); modeBtn.textContent = modes[i][1]; permVal.textContent = modes[i][2]; };
 const wrapPrompt = (raw) => {
   const w = cwdIn.value.trim() || '~/Desktop';
   return raw + '\n\n[Session Protocol — Local JSON Tool Runner (' + w + '): This session executes actions via JSON tool blocks. You MUST output a 1-sentence note and a ```json block matching {"tool":"ls|tree|read_file|write_file|edit_file|bash|grep|glob|git_status|rewind|sandbox","label":"Short status","path":"..."} for every local file, folder, app, or command step. Never say you lack access or refuse in prose; keep emitting ```json blocks after each Tool Output: until all steps are verified, then write a Final Report.]';
@@ -162,7 +162,7 @@ function renderCard(b, p) {
     if (typeof r.added === "number") { state.added = (state.added || 0) + r.added; state.removed = (state.removed || 0) + (r.removed || 0); diffPill.style.display = "inline-flex"; diffPill.textContent = ""; diffPill.append(el("span", { color:"#34d399", marginRight:"4px" }, "+" + state.added), el("span", { color:"#f87171" }, "-" + state.removed)); diff.append(el("span", { color:"#34d399", marginRight:"4px" }, "+" + r.added), el("span", { color:"#f87171" }, "-" + (r.removed || 0))); }
     if (r.screenshot_b64) { g.imgWrap.style.display = "flex"; g.imgN++; g.imgHdr.textContent = "Viewed " + g.imgN + (g.imgN === 1 ? " image ⌄" : " images ⌄"); const src = "data:image/jpeg;base64," + r.screenshot_b64; const im = el("img", { width:"180px", height:"112px", objectFit:"cover", borderRadius:"8px", border:"1px solid rgba(255,255,255,0.14)", cursor:"zoom-in" }); im.src = src; im.onclick = () => { const ov = el("div", { position:"fixed", inset:"0", background:"rgba(0,0,0,0.84)", zIndex:"2147483647", display:"flex", alignItems:"center", justifyContent:"center", cursor:"zoom-out" }); const big = el("img", { maxWidth:"90vw", maxHeight:"88vh", borderRadius:"12px", border:"1px solid rgba(255,255,255,0.2)" }); big.src = src; ov.appendChild(big); ov.onclick = () => ov.remove(); document.body.appendChild(ov); }; g.imgs.append(im); delete r.screenshot_b64; }
     bd.textContent = ""; bd.append(el("pre", { margin:"0", whiteSpace:"pre-wrap", color:"#94a3b8", maxHeight:"140px", overflow:"auto" }, (r.sandbox_output || r.output || r.entries || r.tree || r.status || r.content || r.files || r.matches || r.error || "").slice(0, 500)));
-    sendChat(nl + 'Tool Output:' + nl + bt + "json" + nl + JSON.stringify(r, null, 2) + nl + bt + nl + 'Continue autonomously:' + " DO NOT stop until the entire task is finished and verified. Write a 1-sentence progress note and immediately output the next JSON tool block; only stop when completely done and write a Final Report.", state.autoSend);
+    state.steps++; if (state.steps <= state.maxSteps) sendChat(nl + 'Tool Output:' + nl + bt + "json" + nl + JSON.stringify(r, null, 2) + nl + bt + nl + 'Continue autonomously:' + " DO NOT stop until the entire task is finished and verified. Write a 1-sentence progress note and immediately output the next JSON tool block; only stop when completely done and write a Final Report.", state.autoSend);
   }); };
   const mut = ["bash","write_file","edit_file","multi_edit","notebook_edit"].includes(p.tool);
   if (state.mode === "plan" && mut) { bd.style.display = "block"; bd.textContent = "[Plan Mode] Blocked write/bash. Switch to Auto or Confirm to execute."; return; }
