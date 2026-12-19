@@ -10,7 +10,10 @@ const dirLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px
 const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '💻 Local');
 const brLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '⑂ main');
 leftGrp.append(plusBtn, dirLbl, envLbl, brLbl);
-const stopBtn=el("button",{display:"none"}),diffPill=el("span",{display:"none"});const rightGrp = el('div', { display:'flex', alignItems:'center', gap:'12px' });
+const diffPill = el('span', { display:'none', alignItems:'center', fontSize:'11px', fontFamily:'ui-monospace,monospace', padding:'2px 7px', borderRadius:'99px', background:'rgba(255,255,255,0.06)' });
+const stopBtn = el('button', { display:'none', background:'#3b1d1d', color:'#fca5a5', border:'1px solid #7f1d1d', borderRadius:'99px', padding:'3px 11px', cursor:'pointer', fontSize:'11.5px', fontWeight:'500' }, '■ Stop');
+stopBtn.onclick = e => { e.stopPropagation(); state.autoSend = false; stopBtn.style.display = 'none'; startBtn.style.display = 'inline-block'; };
+const rightGrp = el('div', { display:'flex', alignItems:'center', gap:'10px' });
 const modeBtn = el('button', { background:'transparent', color:'#9aa0a6', border:'none', cursor:'pointer', fontSize:'12px', padding:'2px 6px', borderRadius:'6px' }, state.mode === 'auto' ? 'Auto ⌄' : state.mode === 'confirm' ? 'Confirm ⌄' : 'Plan ⌄');
 const startBtn = el('button', { background:'#303134', color:'#e8eaed', border:'1px solid #3c4043', borderRadius:'99px', padding:'3px 11px', cursor:'pointer', fontSize:'11.5px', fontWeight:'500' }, '▶ Start');
 const dot = el('span', { width:'7px', height:'7px', borderRadius:'50%', background:'#10b981' });
@@ -115,7 +118,7 @@ function renderCard(b, p) {
   const map = { bash:"Ran a command", sandbox:"Tested app in sandbox", read_file:"Read "+(p.path||"file"), read_files:"Read files", edit_file:"Edited "+(p.path||"file"), write_file:"Wrote "+(p.path||"file"), ls:"Listed "+(p.path||"."), tree:"Scanned tree", grep:"Searched "+(p.pattern||"code") };
   const fn = (p.path || "").split("/").pop();
   const title = p.label || (p.tool === "read_file" ? "Read " + (fn || "file") : p.tool === "edit_file" ? "Edited " + (fn || "file") : p.tool === "write_file" ? "Wrote " + (fn || "file") : (map[p.tool] || p.tool));
-  const cmdTxt = p.tool === "bash" ? "Ran " + (p.command || "").slice(0, 66) : title;
+  const ccMap = { bash:'Bash('+(p.command||'').slice(0,48)+')', read_file:'Read('+(fn||'file')+')', edit_file:'Edit('+(fn||'file')+')', write_file:'Write('+(fn||'file')+')', ls:'List('+(p.path||'.')+')', grep:'Search('+(p.pattern||'code')+')' }; const cmdTxt = ccMap[p.tool] || title;
   let w = b.closest('pre') || b;
   if (w.parentElement && w.parentElement.children.length === 1 && !(w.parentElement.innerText || '').trim().replace(b.innerText.trim(), '')) w = w.parentElement;
   let g = null;
