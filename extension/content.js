@@ -1,4 +1,4 @@
-document.getElementById('la-bar')?.remove();
+document.getElementById('la-bar')?.remove(); if(!document.getElementById('la-cc-css')){const l=document.createElement('link');l.id='la-cc-css';l.rel='stylesheet';l.href=chrome.runtime.getURL('theme.css');document.head.appendChild(l);}
 let state = { mode: localStorage.getItem('la_mode') || 'auto', autoSend: true, todosOpen: false, seen: new WeakSet() };
 const el = (t, st, txt) => { const e = document.createElement(t); if (st) Object.assign(e.style, st); if (txt) e.textContent = txt; return e; };
 const bar = el('div', { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'6px 12px', position:'fixed', bottom:'6px', left:'50%', transform:'translateX(-50%)', width:'min(760px, 92vw)', boxSizing:'border-box', zIndex:'2147483647', background:'transparent', fontSize:'12px', color:'#9aa0a6', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' });
@@ -7,7 +7,7 @@ const cwdIn = el('input', { display:'none' }); cwdIn.value = localStorage.getIte
 const leftGrp = el('div', { display:'flex', alignItems:'center', gap:'14px' });
 const plusBtn = el('button', { background:'transparent', color:'#9aa0a6', border:'1px solid #3c4043', borderRadius:'50%', width:'22px', height:'22px', cursor:'pointer', fontSize:'14px', lineHeight:'1', display:'inline-flex', alignItems:'center', justifyContent:'center' }, '+');
 const dirLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', cursor:'pointer', color:'#bdc1c6' }, '📁 ' + (cwdIn.value.split('/').pop() || 'Desktop'));
-const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '💻 Local');
+const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#d97757', fontWeight:'600' }, '✳ claude-code');
 const brLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '⑂ main');
 leftGrp.append(plusBtn, dirLbl, envLbl, brLbl);
 const stopBtn=el("button",{display:"none"}),diffPill=el("span",{display:"none"});const rightGrp = el('div', { display:'flex', alignItems:'center', gap:'12px' });
@@ -28,7 +28,7 @@ document.addEventListener('click', () => pop.style.display = 'none');
 dirLbl.onclick = () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); localStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); } };
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.top = (r.bottom + 4) + 'px'; bar.style.bottom = 'auto'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; } }, 200);
-const modes = [['auto','Auto ⌄','Auto ›'],['confirm','Confirm ⌄','Confirm ›'],['plan','Plan ⌄','Plan ›']];
+const modes = [['auto','⏵⏵ accept edits on','Auto ›'],['confirm','⏵ ask before edits','Confirm ›'],['plan','⏸ plan mode on','Plan ›']]; modeBtn.style.color='#d97757'; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1];
 modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; localStorage.setItem('la_mode', state.mode); modeBtn.textContent = modes[i][1]; permVal.textContent = modes[i][2]; };
 const bt = String.fromCharCode(96).repeat(3);
 const sendChat = (t, sub) => { const b = getBox(); if (!b) return; b.focus(); if (b.tagName === 'TEXTAREA') { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(b, t); b.dispatchEvent(new Event('input', { bubbles: true })); } else { document.execCommand('selectAll', false, null); document.execCommand('insertText', false, t); b.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: t })); } if (sub) [250, 650, 1200].forEach(ms => setTimeout(() => { if (!((b.value ?? b.innerText) || '').trim()) return; b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true })); const bTop = b.getBoundingClientRect().top; const btns = [...document.querySelectorAll('button:not([disabled])')].filter(x => !bar.contains(x) && x.offsetParent !== null && !/mic|voice|speech|audio|add|plus|upload/i.test((x.ariaLabel || '') + (x.title || '')) && x.getBoundingClientRect().top > bTop - 50 && x.getBoundingClientRect().left > window.innerWidth * 0.45).sort((a, z) => z.getBoundingClientRect().left - a.getBoundingClientRect().left); const sendBtn = btns.find(x => /send|submit/i.test((x.ariaLabel || '') + (x.title || ''))) || btns[0]; if (sendBtn) ['pointerdown','mousedown','mouseup','click'].forEach(ev => sendBtn.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window }))); }, ms)); };
@@ -102,7 +102,7 @@ const scan = () => {
     }
   }
 
-  for (const b of document.querySelectorAll("code")) {
+  for (const b of [...document.querySelectorAll("code")].slice(-2)) {
     if (b.dataset.laDone) continue;
     const raw = (b.innerText || "").trim();
     if (!raw || raw.includes("Tool Output:")) continue;
