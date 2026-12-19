@@ -41,8 +41,7 @@ const hideOutputs = () => document.querySelectorAll('div, span, p').forEach(u =>
   const tx = (u.innerText || '').trim();
   if ((tx.startsWith('Tool Output:') || tx.startsWith('Continue autonomously:') || tx.startsWith('My local Chrome extension')) && tx.length < 6000) {
     state.seen.add(u);
-    let box = u;
-    while (box.parentElement && box.parentElement.innerText.length < tx.length + 45 && box.parentElement.tagName !== 'MAIN' && !box.parentElement.querySelector('code, pre, [data-response], .markdown')) { box = box.parentElement; }
+    let box = u.parentElement || u;
     if (!box.querySelector('textarea, [contenteditable="true"], #la-bar')) box.style.display = 'none';
   }
 });
