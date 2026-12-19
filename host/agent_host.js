@@ -75,6 +75,12 @@ process.stdin.on('readable', () => {
       for (const name of ['CLAUDE.md', 'AGENTS.md', 'AGENT.md']) { const f = rp(cwd, name); if (fs.existsSync(f)) parts.push(`--- ${name} ---\n` + fs.readFileSync(f, 'utf8')); }
       if (!parts.length) { const f = rp(cwd, 'AGENT.md'); fs.writeFileSync(f, '# Workspace Memory (AGENT.md)\n\n## Commands\n- Build: \n- Test: \n\n## Rules\n- \n'); parts.push(fs.readFileSync(f, 'utf8')); }
       out.content = parts.join('\n\n'); out.status = 'Workspace memory loaded';
+    } else if (r.tool === 'sandbox') {
+      const url = r.url || 'http://127.0.0.1:4173', cmd = r.command || 'python3 -m http.server 4173';
+      const chromeBin = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+      const script = `(${cmd}) >/tmp/la_sb.log 2>&1 & PID=$!; trap "kill $PID 2>/dev/null || true" EXIT; for i in $(seq 1 25); do curl -s ${JSON.stringify(url)} >/dev/null && break; sleep 0.3; done; "${chromeBin}" --headless --disable-gpu --virtual-time-budget=3000 --dump-dom ${JSON.stringify(url)} 2>/tmp/la_chrome.err | head -c 4000; echo "\n--- SERVER LOG ---"; tail -n 20 /tmp/la_sb.log`;
+      const res = sh(script, cwd, r.timeout || 25000);
+      if (res.ok) out.sandbox_output = res.out; else out.error = res.out;
     }
   } catch (e) { out.error = e.message; }
   if (r._id) out._id = r._id;
