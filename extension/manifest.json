@@ -18,9 +18,7 @@
       "matches": [
         "*://*.google.com/*"
       ],
-      "js": [
-        "content.js"
-      ],
+      "css": ["theme.css"], "js": ["content.js"],
       "run_at": "document_idle"
     }
   ],

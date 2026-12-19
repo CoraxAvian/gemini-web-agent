@@ -141,7 +141,7 @@ function renderCard(b, p) {
   g.n++; if (!g.acts.includes(title)) g.acts.push(title);
   g.hTxt.textContent = (g.n === 1 ? title : "Ran " + g.n + " commands, " + g.acts.slice(-1)[0].toLowerCase()) + " ›";
   const row = el("div", { display:"flex", alignItems:"center", gap:"7px", fontSize:"12px", fontFamily:"ui-monospace,monospace", color:"#8e8ea0", cursor:"pointer" });
-  const rIco = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"14px", height:"14px", border:"1px solid rgba(255,255,255,0.16)", borderRadius:"3px", fontSize:"8px", color:"#8e8ea0" }, ">_");
+  const rIco = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"14px", height:"14px", border:"1px solid rgba(255,255,255,0.16)", borderRadius:"3px", fontSize:"11px", color:"#d97757", border:"none" }, "⏺");
   const t0 = performance.now(); startBtn.style.display = "none"; stopBtn.style.display = "inline-block";
   const lbl = el("span", {}, cmdTxt + " · Thinking…");
   const diff = el("span", { fontSize:"11px", marginLeft:"4px" });
@@ -166,7 +166,7 @@ function renderCard(b, p) {
 const hideOutputs = () => document.querySelectorAll("div, span, p").forEach(u => {
   if (state.seen.has(u) || u.children.length > 6) return;
   const tx = (u.innerText || "").trim();
-  if ((tx.startsWith('Tool Output:') || tx.startsWith('Continue autonomously:') || tx.startsWith("Generate a sample JSON fixture")) && tx.length < 6000) {
+  if ((tx.startsWith('Tool Output:') || tx.startsWith('Continue autonomously:') || tx.startsWith('Local Agent Runtime Active') || tx.startsWith('Generate a sample JSON fixture')) && tx.length < 6000) {
     state.seen.add(u);
     let box = u.parentElement || u;
     if (!box.querySelector("textarea, [contenteditable], #la-bar, .la-grp")) box.style.display = "none";
