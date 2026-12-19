@@ -42,36 +42,39 @@ function renderCard(b, p) {
   let w = b; for (let i = 0; i < 6 && w.parentElement && w.parentElement.innerText.length < b.innerText.length + 300; i++) { w = w.parentElement; if ((w.innerText || "").includes("Use code with caution")) break; }
   let g = state.grp && document.body.contains(state.grp.wrap) && Date.now() - state.grp.ts < 60000 ? state.grp : null;
   if (!g) {
-    const wrap = el("div", { margin:"10px 0", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif", fontSize:"13px", color:"#8e8ea0" });
-    const top = el("div", { display:"inline-flex", alignItems:"center", gap:"7px", cursor:"pointer", userSelect:"none" });
-    const ico = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"15px", height:"15px", border:"1px solid rgba(255,255,255,0.22)", borderRadius:"4px", fontSize:"9px", fontFamily:"monospace", color:"#9aa0a6" }, ">_");
-    const hTxt = el("span", { color:"#9aa0a6", fontSize:"13px" }, title + " ⌄");
-    const list = el("div", { display:"flex", flexDirection:"column", gap:"5px", marginTop:"6px", paddingLeft:"18px" });
-    const imgWrap = el("div", { display:"none", flexDirection:"column", gap:"6px", marginTop:"10px" });
-    const imgHdr = el("div", { fontSize:"13px", color:"#9aa0a6", cursor:"pointer" }, "Viewed 1 image ⌄");
+    const wrap = el("div", { margin:"8px 0", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif", fontSize:"13px", color:"#9aa0a6" }); wrap.className = "la-grp";
+    const top = el("div", { display:"flex", alignItems:"center", justifyContent:"space-between", gap:"10px", cursor:"pointer", userSelect:"none" });
+    const hTxt = el("span", { color:"#9aa0a6", fontSize:"13px" }, title + " ›");
+    const list = el("div", { display:"none", flexDirection:"column", gap:"5px", marginTop:"6px", paddingLeft:"12px", borderLeft:"1px solid rgba(255,255,255,0.1)" });
+    const imgWrap = el("div", { display:"none", flexDirection:"column", gap:"6px", marginTop:"8px" });
+    const imgHdr = el("div", { fontSize:"13px", color:"#9aa0a6", cursor:"pointer", userSelect:"none" }, "Viewed 1 image ›");
     const imgs = el("div", { display:"flex", flexWrap:"wrap", gap:"8px" });
+    let imgOp = true; imgHdr.onclick = () => { imgOp = !imgOp; imgs.style.display = imgOp ? "flex" : "none"; };
     imgWrap.append(imgHdr, imgs);
-    let op = true; top.append(ico, hTxt);
-    top.onclick = () => { op = !op; list.style.display = op ? "flex" : "none"; };
+    let op = false; top.append(hTxt);
+    top.onclick = () => { op = !op; list.style.display = op ? "flex" : "none"; hTxt.textContent = hTxt.textContent.replace(/[›⌄]$/, op ? "⌄" : "›"); };
     wrap.append(top, list, imgWrap);
     w.replaceWith(wrap);
-    g = state.grp = { wrap, hTxt, list, imgWrap, imgHdr, imgs, n:0, imgN:0, ts:Date.now() };
+    g = state.grp = { wrap, top, hTxt, list, imgWrap, imgHdr, imgs, acts:[], n:0, imgN:0, ts:Date.now() };
   } else { w.remove(); g.ts = Date.now(); }
-  g.n++;
-  g.hTxt.textContent = (p.label || (g.n === 1 ? title : "Ran " + g.n + " commands")) + " ⌄";
+  g.n++; if (!g.acts.includes(title)) g.acts.push(title);
+  g.hTxt.textContent = (g.n === 1 ? title : "Ran " + g.n + " commands, " + g.acts.slice(-1)[0].toLowerCase()) + " ›";
   const row = el("div", { display:"flex", alignItems:"center", gap:"7px", fontSize:"12px", fontFamily:"ui-monospace,monospace", color:"#8e8ea0", cursor:"pointer" });
   const rIco = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"14px", height:"14px", border:"1px solid rgba(255,255,255,0.16)", borderRadius:"3px", fontSize:"8px", color:"#8e8ea0" }, ">_");
-  const lbl = el("span", {}, cmdTxt + " (working...)");
+  const t0 = performance.now(); startBtn.style.display = "none"; stopBtn.style.display = "inline-block";
+  const lbl = el("span", {}, cmdTxt + " · Thinking…");
   const diff = el("span", { fontSize:"11px", marginLeft:"4px" });
-  row.append(rIco, lbl, diff);
+  const dur = el("span", { fontSize:"10.5px", color:"#6b7280", marginLeft:"auto" });
+  row.append(rIco, lbl, diff, dur);
   const bd = el("div", { display:"none", margin:"4px 0 4px 20px", padding:"6px 8px", background:"rgba(20,22,28,0.85)", borderRadius:"6px", fontSize:"11px", fontFamily:"monospace" });
   row.onclick = () => { bd.style.display = bd.style.display === "none" ? "block" : "none"; };
   g.list.append(row, bd);
   const ex = () => { p.cwd = p.cwd || cwdIn.value.trim() || "~/Desktop"; chrome.runtime.sendMessage({ type:"EXEC_TOOL", payload:p }, r => {
-    lbl.textContent = cmdTxt;
+    lbl.textContent = cmdTxt; dur.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
+    stopBtn.style.display = "none"; startBtn.style.display = "inline-block";
     if (r.error) lbl.style.color = "#f87171";
-    if (typeof r.added === "number") { diff.append(el("span", { color:"#34d399", marginRight:"4px" }, "+" + r.added), el("span", { color:"#f87171" }, "-" + (r.removed || 0))); }
-    if (r.screenshot_b64) { g.imgWrap.style.display = "flex"; g.imgN++; g.imgHdr.textContent = "Viewed " + g.imgN + (g.imgN === 1 ? " image ⌄" : " images ⌄"); const im = el("img", { width:"180px", height:"112px", objectFit:"cover", borderRadius:"8px", border:"1px solid rgba(255,255,255,0.14)" }); im.src = "data:image/jpeg;base64," + r.screenshot_b64; g.imgs.append(im); delete r.screenshot_b64; }
+    if (typeof r.added === "number") { state.added = (state.added || 0) + r.added; state.removed = (state.removed || 0) + (r.removed || 0); diffPill.style.display = "inline-flex"; diffPill.textContent = ""; diffPill.append(el("span", { color:"#34d399", marginRight:"4px" }, "+" + state.added), el("span", { color:"#f87171" }, "-" + state.removed)); diff.append(el("span", { color:"#34d399", marginRight:"4px" }, "+" + r.added), el("span", { color:"#f87171" }, "-" + (r.removed || 0))); }
+    if (r.screenshot_b64) { g.imgWrap.style.display = "flex"; g.imgN++; g.imgHdr.textContent = "Viewed " + g.imgN + (g.imgN === 1 ? " image ⌄" : " images ⌄"); const src = "data:image/jpeg;base64," + r.screenshot_b64; const im = el("img", { width:"180px", height:"112px", objectFit:"cover", borderRadius:"8px", border:"1px solid rgba(255,255,255,0.14)", cursor:"zoom-in" }); im.src = src; im.onclick = () => { const ov = el("div", { position:"fixed", inset:"0", background:"rgba(0,0,0,0.84)", zIndex:"2147483647", display:"flex", alignItems:"center", justifyContent:"center", cursor:"zoom-out" }); const big = el("img", { maxWidth:"90vw", maxHeight:"88vh", borderRadius:"12px", border:"1px solid rgba(255,255,255,0.2)" }); big.src = src; ov.appendChild(big); ov.onclick = () => ov.remove(); document.body.appendChild(ov); }; g.imgs.append(im); delete r.screenshot_b64; }
     bd.textContent = ""; bd.append(el("pre", { margin:"0", whiteSpace:"pre-wrap", color:"#94a3b8", maxHeight:"140px", overflow:"auto" }, (r.sandbox_output || r.output || r.entries || r.tree || r.status || r.content || r.files || r.matches || r.error || "").slice(0, 500)));
     sendChat(nl + 'Tool Output:' + nl + bt + "json" + nl + JSON.stringify(r, null, 2) + nl + bt + nl + 'Continue autonomously:' + " write a 1-sentence progress note and output the next JSON tool block if more steps remain, or summarize if completely done.", state.autoSend);
   }); };
@@ -84,7 +87,7 @@ const hideOutputs = () => document.querySelectorAll("div, span, p").forEach(u =>
   if ((tx.startsWith('Tool Output:') || tx.startsWith('Continue autonomously:') || tx.startsWith("Generate a sample JSON fixture")) && tx.length < 6000) {
     state.seen.add(u);
     let box = u.parentElement || u;
-    if (!box.querySelector("textarea, [contenteditable], #la-bar")) box.style.display = "none";
+    if (!box.querySelector("textarea, [contenteditable], #la-bar, .la-grp")) box.style.display = "none";
   }
 });
 const scan = () => {
