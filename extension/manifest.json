@@ -8,7 +8,7 @@
     "scripting"
   ],
   "host_permissions": [
-    "*://*about:sanitized*"
+    "*://*.google.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -16,7 +16,7 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*about:sanitized*"
+        "*://*.google.com/*"
       ],
       "js": [
         "content.js"
