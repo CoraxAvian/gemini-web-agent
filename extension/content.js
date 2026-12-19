@@ -1,9 +1,9 @@
 document.getElementById('la-bar')?.remove(); document.getElementById('la-cc-css')?.remove(); document.getElementById('la-cc-css')?.remove();
-let state = { mode: (sessionStorage.getItem('la_mode') || localStorage.getItem('la_mode')) || 'auto', autoSend: true, todosOpen: false, seen: new WeakSet(), steps: 0, maxSteps: 4 };
+let state = { mode: (sessionStorage.getItem('la_mode') || (sessionStorage.getItem('la_mode') || localStorage.getItem('la_mode'))) || 'auto', autoSend: true, todosOpen: false, seen: new WeakSet(), steps: 0, maxSteps: 4 };
 const el = (t, st, txt) => { const e = document.createElement(t); if (st) Object.assign(e.style, st); if (txt) e.textContent = txt; return e; };
 const bar = el('div', { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'6px 14px', position:'fixed', bottom:'6px', left:'50%', transform:'translateX(-50%)', width:'min(760px, 92vw)', boxSizing:'border-box', zIndex:'2147483647', background:'transparent', fontSize:'12px', color:'#9aa0a6', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' });
 bar.id = 'la-bar';
-const cwdIn = el('input', { display:'none' }); cwdIn.value = (sessionStorage.getItem('la_cwd') || localStorage.getItem('la_cwd')) || '~/Desktop';
+const cwdIn = el('input', { display:'none' }); cwdIn.value = (sessionStorage.getItem('la_cwd') || (sessionStorage.getItem('la_cwd') || localStorage.getItem('la_cwd'))) || '~/Desktop';
 const leftGrp = el('div', { display:'flex', alignItems:'center', gap:'14px' });
 const plusBtn = el('button', { background:'transparent', color:'#9aa0a6', border:'1px solid #3c4043', borderRadius:'50%', width:'22px', height:'22px', cursor:'pointer', fontSize:'14px', lineHeight:'1', display:'inline-flex', alignItems:'center', justifyContent:'center' }, '+');
 bar.style.fontFamily = 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace';
@@ -124,7 +124,7 @@ function renderCard(b, p) {
   const fn = (p.path || "").split("/").pop();
   const title = p.label || (p.tool === "read_file" ? "Read " + (fn || "file") : p.tool === "edit_file" ? "Edited " + (fn || "file") : p.tool === "write_file" ? "Wrote " + (fn || "file") : (map[p.tool] || p.tool));
   const ccMap = { bash:'Bash('+(p.command||'').slice(0,48)+')', read_file:'Read('+(fn||'file')+')', edit_file:'Edit('+(fn||'file')+')', write_file:'Write('+(fn||'file')+')', ls:'List('+(p.path||'.')+')', grep:'Search('+(p.pattern||'code')+')' }; const cmdTxt = ccMap[p.tool] || title;
-  let w = b.closest('pre') || b;
+  let w = b.closest('pre') || b; while (w.parentElement && w.parentElement !== document.body && !(w.parentElement.innerText || '').replace(/json|Use code with caution|Copy code/g, '').replace(b.innerText, '').trim()) w = w.parentElement;
   if (w.parentElement && w.parentElement.children.length === 1 && !(w.parentElement.innerText || '').trim().replace(b.innerText.trim(), '')) w = w.parentElement;
   let g = null;
   if (!g) {
