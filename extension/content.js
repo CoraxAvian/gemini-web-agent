@@ -10,7 +10,7 @@ const dirLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px
 const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '💻 Local');
 const brLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '⑂ main');
 leftGrp.append(plusBtn, dirLbl, envLbl, brLbl);
-const rightGrp = el('div', { display:'flex', alignItems:'center', gap:'12px' });
+const stopBtn=el("button",{display:"none"}),diffPill=el("span",{display:"none"});const rightGrp = el('div', { display:'flex', alignItems:'center', gap:'12px' });
 const modeBtn = el('button', { background:'transparent', color:'#9aa0a6', border:'none', cursor:'pointer', fontSize:'12px', padding:'2px 6px', borderRadius:'6px' }, state.mode === 'auto' ? 'Auto ⌄' : state.mode === 'confirm' ? 'Confirm ⌄' : 'Plan ⌄');
 const startBtn = el('button', { background:'#303134', color:'#e8eaed', border:'1px solid #3c4043', borderRadius:'99px', padding:'3px 11px', cursor:'pointer', fontSize:'11.5px', fontWeight:'500' }, '▶ Start');
 const dot = el('span', { width:'7px', height:'7px', borderRadius:'50%', background:'#10b981' });
@@ -39,24 +39,25 @@ function renderCard(b, p) {
   const fn = (p.path || "").split("/").pop();
   const title = p.label || (p.tool === "read_file" ? "Read " + (fn || "file") : p.tool === "edit_file" ? "Edited " + (fn || "file") : p.tool === "write_file" ? "Wrote " + (fn || "file") : (map[p.tool] || p.tool));
   const cmdTxt = p.tool === "bash" ? "Ran " + (p.command || "").slice(0, 66) : title;
-  let w = b; for (let i = 0; i < 6 && w.parentElement && w.parentElement.innerText.length < b.innerText.length + 300; i++) { w = w.parentElement; if ((w.innerText || "").includes("Use code with caution")) break; }
-  let g = state.grp && document.body.contains(state.grp.wrap) && Date.now() - state.grp.ts < 60000 ? state.grp : null;
+  let w = b.closest('pre') || b;
+  if (w.parentElement && w.parentElement.children.length === 1 && !(w.parentElement.innerText || '').trim().replace(b.innerText.trim(), '')) w = w.parentElement;
+  let g = null;
   if (!g) {
-    const wrap = el("div", { margin:"8px 0", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif", fontSize:"13px", color:"#9aa0a6" }); wrap.className = "la-grp";
+    const wrap = el("div", { margin:"6px 0", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif", fontSize:"13px", color:"#9aa0a6" }); wrap.className = "la-grp";
     const top = el("div", { display:"flex", alignItems:"center", justifyContent:"space-between", gap:"10px", cursor:"pointer", userSelect:"none" });
-    const hTxt = el("span", { color:"#9aa0a6", fontSize:"13px" }, title + " ›");
-    const list = el("div", { display:"none", flexDirection:"column", gap:"5px", marginTop:"6px", paddingLeft:"12px", borderLeft:"1px solid rgba(255,255,255,0.1)" });
+    const hTxt = el("span", { color:"#9aa0a6", fontSize:"13px" }, title + " ⌄");
+    const list = el("div", { display:"flex", flexDirection:"column", gap:"5px", marginTop:"6px", paddingLeft:"12px", borderLeft:"1px solid rgba(255,255,255,0.1)" });
     const imgWrap = el("div", { display:"none", flexDirection:"column", gap:"6px", marginTop:"8px" });
     const imgHdr = el("div", { fontSize:"13px", color:"#9aa0a6", cursor:"pointer", userSelect:"none" }, "Viewed 1 image ›");
     const imgs = el("div", { display:"flex", flexWrap:"wrap", gap:"8px" });
     let imgOp = true; imgHdr.onclick = () => { imgOp = !imgOp; imgs.style.display = imgOp ? "flex" : "none"; };
     imgWrap.append(imgHdr, imgs);
-    let op = false; top.append(hTxt);
+    let op = true; top.append(hTxt);
     top.onclick = () => { op = !op; list.style.display = op ? "flex" : "none"; hTxt.textContent = hTxt.textContent.replace(/[›⌄]$/, op ? "⌄" : "›"); };
     wrap.append(top, list, imgWrap);
     w.replaceWith(wrap);
     g = state.grp = { wrap, top, hTxt, list, imgWrap, imgHdr, imgs, acts:[], n:0, imgN:0, ts:Date.now() };
-  } else { w.remove(); g.ts = Date.now(); }
+  } else { w.replaceWith(g.wrap); g.ts = Date.now(); }
   g.n++; if (!g.acts.includes(title)) g.acts.push(title);
   g.hTxt.textContent = (g.n === 1 ? title : "Ran " + g.n + " commands, " + g.acts.slice(-1)[0].toLowerCase()) + " ›";
   const row = el("div", { display:"flex", alignItems:"center", gap:"7px", fontSize:"12px", fontFamily:"ui-monospace,monospace", color:"#8e8ea0", cursor:"pointer" });
@@ -69,7 +70,7 @@ function renderCard(b, p) {
   const bd = el("div", { display:"none", margin:"4px 0 4px 20px", padding:"6px 8px", background:"rgba(20,22,28,0.85)", borderRadius:"6px", fontSize:"11px", fontFamily:"monospace" });
   row.onclick = () => { bd.style.display = bd.style.display === "none" ? "block" : "none"; };
   g.list.append(row, bd);
-  const ex = () => { p.cwd = p.cwd || cwdIn.value.trim() || "~/Desktop"; chrome.runtime.sendMessage({ type:"EXEC_TOOL", payload:p }, r => {
+  const ex = () => { p.cwd = p.cwd || cwdIn.value.trim() || "~/Desktop"; chrome.runtime.sendMessage({ type:"EXEC_TOOL", payload:p }, r => { r = chrome.runtime.lastError ? { error: chrome.runtime.lastError.message } : (r || { error: "Empty host response" });
     lbl.textContent = cmdTxt; dur.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
     stopBtn.style.display = "none"; startBtn.style.display = "inline-block";
     if (r.error) lbl.style.color = "#f87171";
@@ -92,16 +93,19 @@ const hideOutputs = () => document.querySelectorAll("div, span, p").forEach(u =>
 });
 const scan = () => {
   hideOutputs();
-  const codes = [...document.querySelectorAll('code')];
-  const b = codes[codes.length - 1];
-  if (!b || state.seen.has(b)) return;
-  const raw = b.innerText.trim();
-  if (raw.includes('Tool Output:') || raw.includes('"exact"')) return;
-  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
-  if (s === -1 || e <= s) return;
-  try { const pl = JSON.parse(raw.slice(s, e + 1)); if (pl.tool) { state.seen.add(b); renderCard(b, pl); } } catch {}
+  for (const b of document.querySelectorAll("code")) {
+    if (b.dataset.laDone) continue;
+    const raw = (b.innerText || "").trim();
+    if (!raw || raw.includes("Tool Output:")) continue;
+    const i = raw.indexOf("{"), e = raw.lastIndexOf("}");
+    if (i === -1 || e <= i) continue;
+    try {
+      const pl = JSON.parse(raw.slice(i, e + 1));
+      if (pl && typeof pl.tool === "string") { b.dataset.laDone = "1"; renderCard(b, pl); }
+    } catch {}
+  }
 };
-[...document.querySelectorAll('code')].forEach(b => state.seen.add(b));
+
 hideOutputs();
 new MutationObserver(scan).observe(document.body, { childList:true, subtree:true });
 setInterval(scan, 600);
