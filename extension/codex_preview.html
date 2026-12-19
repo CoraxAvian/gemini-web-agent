@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codex Local Agent Preview</title>
+<style>
+  body { margin: 0; background: #141519; color: #e4e4e7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+  .feed { max-width: 760px; width: 100%; margin: 40px auto 140px; padding: 0 20px; box-sizing: border-box; }
+  .msg { font-size: 14px; line-height: 1.6; color: #d4d4d8; margin: 14px 0; }
+  .grp { margin: 12px 0; }
+  .hdr { display: inline-flex; align-items: center; gap: 8px; color: #9aa0a6; font-size: 13px; cursor: pointer; }
+  .ico { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border: 1px solid rgba(255,255,255,0.22); border-radius: 4px; font: 9px ui-monospace, monospace; color: #9aa0a6; }
+  .list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-left: 18px; }
+  .row { display: flex; align-items: center; gap: 8px; font: 12px ui-monospace, monospace; color: #8e8ea0; }
+  .add { color: #34d399; } .rem { color: #f87171; }
+  .gallery { display: flex; gap: 10px; margin-top: 10px; }
+  .thumb { width: 180px; height: 112px; border-radius: 8px; background: linear-gradient(135deg, #1e222b, #282d38); border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font: 11px ui-monospace, monospace; color: #9aa0a6; }
+</style>
+</head>
+<body>
+  <div class="feed">
+    <div class="msg">I inspected the workspace structure and verified the sandbox rendering pipeline.</div>
+    <div class="grp">
+      <div class="hdr"><span class="ico">&gt;_</span><span>Checked workspace &amp; sandbox pipeline ⌄</span></div>
+      <div class="list">
+        <div class="row"><span class="ico">&gt;_</span><span>Ran git status -s && node -c host/agent_host.js</span></div>
+        <div class="row"><span class="ico">&gt;_</span><span>Edited host/agent_host.js</span><span class="add">+12</span><span class="rem">-3</span></div>
+        <div class="row"><span class="ico">&gt;_</span><span>Tested app in sandbox (/codex_preview.html)</span></div>
+      </div>
+    </div>
+    <div class="hdr" style="margin-top:12px;"><span>Viewed 2 images ⌄</span></div>
+    <div class="gallery">
+      <div class="thumb">1280×800 Viewport</div>
+      <div class="thumb">DOM &amp; Pixel Audit OK</div>
+    </div>
+  </div>
+</body>
+</html>

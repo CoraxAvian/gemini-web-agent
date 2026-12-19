@@ -8,8 +8,11 @@ const cwdIn = el('input', { flex:'1', minWidth:'100px', background:'rgba(9,10,13
 cwdIn.value = localStorage.getItem('la_cwd') || '~/Desktop'; cwdIn.oninput = () => localStorage.setItem('la_cwd', cwdIn.value);
 const modeBtn = el('button', { background:'rgba(52,211,153,0.14)', color:'#34d399', border:'1px solid rgba(52,211,153,0.35)', borderRadius:'8px', padding:'5px 10px', cursor:'pointer', fontWeight:'600' }, state.mode === 'auto' ? '⚡ Auto' : 'Confirm');
 const startBtn = el('button', { background:'linear-gradient(135deg,#2563eb,#1d4ed8)', color:'#fff', border:'none', borderRadius:'8px', padding:'5px 12px', cursor:'pointer', fontWeight:'600' }, '▶ Start');
+const ctxBtn = el('button', { background:'rgba(255,255,255,0.06)', color:'#d4d4d8', border:'1px solid rgba(255,255,255,0.14)', borderRadius:'8px', padding:'4px 9px', cursor:'pointer', fontWeight:'700', fontSize:'13px' }, '+');
+ctxBtn.title = 'Load workspace memory (AGENT.md)';
+ctxBtn.onclick = e => { e.stopPropagation(); chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'init_agent_md', cwd:cwdIn.value } }, r => alert(r.status || r.error)); };
 const rwBtn = el('button', { background:'rgba(248,113,113,0.1)', color:'#f87171', border:'1px solid rgba(248,113,113,0.25)', borderRadius:'8px', padding:'5px 9px', cursor:'pointer', fontFamily:'monospace' }, '↺ /rewind');
-bar.append(dot, el('span', { color:'#60a5fa' }, '⌘'), cwdIn, modeBtn, startBtn, rwBtn);
+bar.append(dot, ctxBtn, el('span', { color:'#60a5fa' }, '⌘'), cwdIn, modeBtn, startBtn, rwBtn);
 document.body.appendChild(bar); document.body.style.paddingBottom = '120px'; document.body.style.paddingBottom = '120px'; document.body.style.paddingBottom = '120px';
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.bottom = (window.innerHeight - r.top + 10) + 'px'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; const sc = document.querySelector('main, [role="main"]'); if (sc) sc.style.paddingBottom = '130px'; } }, 200);
