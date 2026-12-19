@@ -31,7 +31,7 @@ setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('for
 const modes = [['auto','Auto ⌄','Auto ›'],['confirm','Confirm ⌄','Confirm ›'],['plan','Plan ⌄','Plan ›']];
 modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; localStorage.setItem('la_mode', state.mode); modeBtn.textContent = modes[i][1]; permVal.textContent = modes[i][2]; };
 const bt = String.fromCharCode(96).repeat(3);
-const sendChat = (t, sub) => { const b = getBox(); if (!b || (document.activeElement === b && (b.value || b.innerText || '').trim().length > 0)) return; b.focus(); document.execCommand('insertText', false, t); b.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: t })); if (sub) [300, 700, 1200].forEach(ms => setTimeout(() => { if (!(b.value || b.innerText || '').trim()) return; const bTop = b.getBoundingClientRect().top; const btns = [...document.querySelectorAll('button:not([disabled])')].filter(x => !bar.contains(x) && x.offsetParent !== null && !/mic|voice|speech|audio/i.test((x.ariaLabel || '') + (x.title || '')) && x.getBoundingClientRect().top > bTop - 40 && x.getBoundingClientRect().left > window.innerWidth * 0.45).sort((a, z) => z.getBoundingClientRect().left - a.getBoundingClientRect().left); const sendBtn = btns.find(x => /send|submit/i.test((x.ariaLabel || '') + (x.title || ''))) || btns[0]; if (sendBtn) ['pointerdown','mousedown','mouseup','click'].forEach(ev => sendBtn.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window }))); }, ms)); };
+const sendChat = (t, sub) => { const b = getBox(); if (!b) return; b.focus(); if (b.tagName === 'TEXTAREA') { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(b, t); b.dispatchEvent(new Event('input', { bubbles: true })); } else { document.execCommand('selectAll', false, null); document.execCommand('insertText', false, t); b.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: t })); } if (sub) [250, 650, 1200].forEach(ms => setTimeout(() => { if (!((b.value ?? b.innerText) || '').trim()) return; b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true })); const bTop = b.getBoundingClientRect().top; const btns = [...document.querySelectorAll('button:not([disabled])')].filter(x => !bar.contains(x) && x.offsetParent !== null && !/mic|voice|speech|audio|add|plus|upload/i.test((x.ariaLabel || '') + (x.title || '')) && x.getBoundingClientRect().top > bTop - 50 && x.getBoundingClientRect().left > window.innerWidth * 0.45).sort((a, z) => z.getBoundingClientRect().left - a.getBoundingClientRect().left); const sendBtn = btns.find(x => /send|submit/i.test((x.ariaLabel || '') + (x.title || ''))) || btns[0]; if (sendBtn) ['pointerdown','mousedown','mouseup','click'].forEach(ev => sendBtn.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window }))); }, ms)); };
 startBtn.onclick = e => { e.stopPropagation(); sendChat("Generate a sample JSON fixture matching {\"tool\":\"ls\",\"label\":\"Listed workspace files\",\"path\":\".\"} for my unit test in " + (cwdIn.value.trim()||"~/Desktop") + ". Output ONLY the JSON block.", true); };
 function renderCard(b, p) {
   const nl = "\n";
@@ -93,6 +93,15 @@ const hideOutputs = () => document.querySelectorAll("div, span, p").forEach(u =>
 });
 const scan = () => {
   hideOutputs();
+  if (state.autoSend && !state.retrying) {
+    const emptyEl = [...document.querySelectorAll("div, p, span")].find(x => !x.dataset.laRetry && (x.innerText || "").trim() === "It looks like there's no response available for this search. Try asking something else.");
+    if (emptyEl) {
+      emptyEl.dataset.laRetry = "1";
+      state.retrying = true;
+      setTimeout(() => { state.retrying = false; sendChat("Continue autonomously from the last Tool Output.", true); }, 1200);
+    }
+  }
+
   for (const b of document.querySelectorAll("code")) {
     if (b.dataset.laDone) continue;
     const raw = (b.innerText || "").trim();
