@@ -32,7 +32,9 @@ const rwBtn = el('button', { background:'rgba(248,113,113,0.1)', color:'#f87171'
 const todoBtn = el('button', { background:'rgba(255,255,255,0.05)', color:'#a1a1aa', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', padding:'5px 9px', cursor:'pointer' }, 'Tasks · 0');
 const todoPop = el('div', { display:'none', position:'absolute', bottom:'46px', right:'0', width:'300px', background:'rgba(19,21,26,0.98)', border:'1px solid rgba(255,255,255,0.14)', borderRadius:'12px', padding:'12px', color:'#a1a1aa' }, 'No active tasks');
 bar.append(dot, el('span', { color:'#60a5fa' }, '⌘'), cwdIn, modeBtn, startBtn, rwBtn, todoBtn, todoPop);
-document.body.appendChild(bar); document.body.style.paddingBottom = '120px';
+document.body.appendChild(bar);
+const getBox = () => document.querySelector('textarea[placeholder*="Ask" i], textarea:not([aria-hidden="true"]), [contenteditable="true"]');
+setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.bottom = (window.innerHeight - r.top + 10) + 'px'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; } }, 200); document.body.style.paddingBottom = '120px';
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable="true"]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.bottom = (window.innerHeight - r.top + 10) + 'px'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; const sc = document.querySelector('main, [role="main"]'); if (sc) sc.style.paddingBottom = '130px'; } }, 200);
 const modes = [['confirm','Confirm','#fbbf24','rgba(251,191,36,0.12)'],['auto','⚡ Auto','#34d399','rgba(52,211,153,0.14)'],['plan','Plan','#60a5fa','rgba(96,165,250,0.12)']];
@@ -92,7 +94,8 @@ function renderCard(b, p) {
     y.onclick = () => { bd.style.display = 'none'; ex(); }; bd.append(y);
   } else ex();
 }
-const scan = () => document.querySelectorAll('code').forEach(b => {
+state.seen = new WeakSet();
+const scan = () => { if (document.querySelector('button[aria-label*="Stop" i]')) return; document.querySelectorAll('code').forEach(b => {
   const raw = b.innerText.trim();
   if (state.seen.has(b) || raw.includes('Tool Output:') || raw.includes('"exact"')) return;
   const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
