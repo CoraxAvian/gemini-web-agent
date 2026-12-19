@@ -32,9 +32,9 @@ const rwBtn = el('button', { background:'rgba(248,113,113,0.1)', color:'#f87171'
 const todoBtn = el('button', { background:'rgba(255,255,255,0.05)', color:'#a1a1aa', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', padding:'5px 9px', cursor:'pointer' }, 'Tasks · 0');
 const todoPop = el('div', { display:'none', position:'absolute', bottom:'46px', right:'0', width:'300px', background:'rgba(19,21,26,0.98)', border:'1px solid rgba(255,255,255,0.14)', borderRadius:'12px', padding:'12px', color:'#a1a1aa' }, 'No active tasks');
 bar.append(dot, el('span', { color:'#60a5fa' }, '⌘'), cwdIn, modeBtn, startBtn, rwBtn, todoBtn, todoPop);
-document.body.appendChild(bar);
+document.body.appendChild(bar); document.body.style.paddingBottom = '120px';
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable="true"]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
-setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.bottom = (window.innerHeight - r.top + 10) + 'px'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; } }, 200);
+setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.bottom = (window.innerHeight - r.top + 10) + 'px'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; const sc = document.querySelector('main, [role="main"]'); if (sc) sc.style.paddingBottom = '130px'; } }, 200);
 const modes = [['confirm','Confirm','#fbbf24','rgba(251,191,36,0.12)'],['auto','⚡ Auto','#34d399','rgba(52,211,153,0.14)'],['plan','Plan','#60a5fa','rgba(96,165,250,0.12)']];
 modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; modeBtn.textContent = modes[i][1]; modeBtn.style.color = modes[i][2]; modeBtn.style.background = modes[i][3]; };
 todoBtn.onclick = e => { e.stopPropagation(); state.todosOpen = !state.todosOpen; todoPop.style.display = state.todosOpen ? 'block' : 'none'; };
@@ -75,7 +75,7 @@ function renderCard(b, p) {
   const bd = el('div', { display:'none', marginTop:'6px', padding:'8px', background:'rgba(20,22,28,0.85)', borderRadius:'8px', fontSize:'11px', fontFamily:'monospace' });
   top.onclick = () => { bd.style.display = bd.style.display === 'none' ? 'block' : 'none'; };
   top.append(el('span', { color:'#9aa0a6' }, (map[p.tool] || p.tool) + ' ›'), bg); c.append(top, bd);
-  let w = b; while (w.parentElement && (w.parentElement.innerText || '').includes('Use code with caution') && w.parentElement.innerText.length < b.innerText.length + 220) w = w.parentElement;
+  let w = b; for (let i = 0; i < 6 && w.parentElement && w.parentElement.innerText.length < b.innerText.length + 300; i++) { w = w.parentElement; if ((w.innerText || '').includes('Use code with caution')) break; }
   w.replaceWith(c);
   const ex = () => {
     p.cwd = cwdIn.value.trim() || '~/Desktop'; bg.textContent = '· running'; bg.className = 'la-run';
