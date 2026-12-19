@@ -42,7 +42,7 @@ const hideOutputs = () => document.querySelectorAll('div, span, p').forEach(u =>
   if (tx.startsWith('Tool Output:') && tx.length < 6000) {
     state.seen.add(u);
     let box = u;
-    while (box.parentElement && box.parentElement.innerText.length < tx.length + 120 && box.parentElement.tagName !== 'MAIN') { box = box.parentElement; if ((box.innerText || '').includes('Cancel') && (box.innerText || '').includes('Submit')) break; }
+    while (box.parentElement && box.parentElement.innerText.length < tx.length + 45 && box.parentElement.tagName !== 'MAIN' && !box.parentElement.querySelector('code, pre, [data-response], .markdown')) { box = box.parentElement; }
     if (!box.querySelector('textarea, [contenteditable="true"], #la-bar')) box.style.display = 'none';
   }
 });
