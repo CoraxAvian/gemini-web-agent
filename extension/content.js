@@ -10,7 +10,7 @@ const modeBtn = el('button', { background:'rgba(52,211,153,0.14)', color:'#34d39
 const startBtn = el('button', { background:'linear-gradient(135deg,#2563eb,#1d4ed8)', color:'#fff', border:'none', borderRadius:'8px', padding:'5px 12px', cursor:'pointer', fontWeight:'600' }, '▶ Start');
 const rwBtn = el('button', { background:'rgba(248,113,113,0.1)', color:'#f87171', border:'1px solid rgba(248,113,113,0.25)', borderRadius:'8px', padding:'5px 9px', cursor:'pointer', fontFamily:'monospace' }, '↺ /rewind');
 bar.append(dot, el('span', { color:'#60a5fa' }, '⌘'), cwdIn, modeBtn, startBtn, rwBtn);
-document.body.appendChild(bar);
+document.body.appendChild(bar); document.body.style.paddingBottom = '120px';
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable="true"]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.bottom = (window.innerHeight - r.top + 10) + 'px'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; const sc = document.querySelector('main, [role="main"]'); if (sc) sc.style.paddingBottom = '130px'; } }, 200);
 const modes = [['auto','⚡ Auto','#34d399','rgba(52,211,153,0.14)'],['confirm','Confirm','#fbbf24','rgba(251,191,36,0.12)'],['plan','Plan','#60a5fa','rgba(96,165,250,0.12)']];
