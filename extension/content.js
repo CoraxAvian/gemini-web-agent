@@ -6,9 +6,9 @@ bar.id = 'la-bar';
 const cwdIn = el('input', { display:'none' }); cwdIn.value = (sessionStorage.getItem('la_cwd') || (sessionStorage.getItem('la_cwd') || localStorage.getItem('la_cwd'))) || '~/Desktop';
 const leftGrp = el('div', { display:'flex', alignItems:'center', gap:'14px' });
 const plusBtn = el('button', { background:'transparent', color:'#9aa0a6', border:'1px solid #3c4043', borderRadius:'50%', width:'22px', height:'22px', cursor:'pointer', fontSize:'14px', lineHeight:'1', display:'inline-flex', alignItems:'center', justifyContent:'center' }, '+');
-bar.style.fontFamily = 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace';
-const dirLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', cursor:'pointer', color:'#e5e7eb', fontWeight:'500' }, '✳ ' + (cwdIn.value.split('/').pop() || 'Desktop'));
-const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'4px', color:'#d97757' }, 'claude-code');
+
+const dirLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', cursor:'pointer', color:'#e5e7eb', fontWeight:'500' }, '📁 ' + (cwdIn.value.split('/').pop() || 'Desktop'));
+const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'4px', color:'#8ab4f8' }, '💻 Local');
 const brLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'4px', color:'#9ca3af' }, '⑂ main');
 leftGrp.append(plusBtn, dirLbl, envLbl, brLbl);
 const diffPill = el('span', { display:'none', alignItems:'center', fontSize:'11px', fontFamily:'ui-monospace,monospace', padding:'2px 7px', borderRadius:'99px', background:'rgba(255,255,255,0.06)' });
@@ -61,7 +61,7 @@ document.addEventListener('click', () => pop.style.display = 'none');
 dirLbl.onclick = () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); sessionStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); } };
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.top = (r.bottom + 4) + 'px'; bar.style.bottom = 'auto'; bar.style.left = (r.left + r.width / 2) + 'px'; bar.style.width = r.width + 'px'; bar.style.justifyContent = 'space-between'; } }, 200);
-const modes = [['auto','⏵⏵ accept edits on','Auto ›'],['confirm','⏵ ask before edits','Confirm ›'],['plan','⏸ plan mode on','Plan ›']]; modeBtn.style.color = '#d97757'; modeBtn.textContent = modes.find(m => m[0] === state.mode)[1]; modeBtn.style.color='#8ab4f8'; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1]; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1];
+const modes = [['auto','Auto ⌄','Auto ›'],['confirm','Confirm ⌄','Confirm ›'],['plan','Plan ⌄','Plan ›']]; modeBtn.style.color='#8ab4f8'; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1]; modeBtn.textContent = modes.find(m => m[0] === state.mode)[1]; modeBtn.style.color='#8ab4f8'; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1]; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1];
 modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; sessionStorage.setItem('la_mode', state.mode); modeBtn.textContent = modes[i][1]; permVal.textContent = modes[i][2]; };
 const wrapPrompt = (raw) => {
   const w = cwdIn.value.trim() || '~/Desktop';
@@ -124,7 +124,7 @@ function renderCard(b, p) {
   const fn = (p.path || "").split("/").pop();
   const title = p.label || (p.tool === "read_file" ? "Read " + (fn || "file") : p.tool === "edit_file" ? "Edited " + (fn || "file") : p.tool === "write_file" ? "Wrote " + (fn || "file") : (map[p.tool] || p.tool));
   const ccMap = { bash:'Bash('+(p.command||'').slice(0,48)+')', read_file:'Read('+(fn||'file')+')', edit_file:'Edit('+(fn||'file')+')', write_file:'Write('+(fn||'file')+')', ls:'List('+(p.path||'.')+')', grep:'Search('+(p.pattern||'code')+')' }; const cmdTxt = ccMap[p.tool] || title;
-  let w = b.closest('pre') || b; while (w.parentElement && w.parentElement !== document.body && !(w.parentElement.innerText || '').replace(/json|Use code with caution|Copy code/g, '').replace(b.innerText, '').trim()) w = w.parentElement;
+  let w = b.closest('pre') || b; while (w.parentElement && w.parentElement !== document.body && !(w.parentElement.innerText || '').replace(/json|Use code with caution|Copy code/g, '').replace(b.innerText, '').trim()) w = w.parentElement; while (w.parentElement && w.parentElement !== document.body && !(w.parentElement.innerText || '').replace(/json|Use code with caution|Copy code/g, '').replace(b.innerText, '').trim()) w = w.parentElement;
   if (w.parentElement && w.parentElement.children.length === 1 && !(w.parentElement.innerText || '').trim().replace(b.innerText.trim(), '')) w = w.parentElement;
   let g = null;
   if (!g) {
@@ -146,7 +146,7 @@ function renderCard(b, p) {
   g.n++; if (!g.acts.includes(title)) g.acts.push(title);
   g.hTxt.textContent = (g.n === 1 ? title : "Ran " + g.n + " commands, " + g.acts.slice(-1)[0].toLowerCase()) + " ›";
   const row = el("div", { display:"flex", alignItems:"center", gap:"7px", fontSize:"12px", fontFamily:"ui-monospace,monospace", color:"#8e8ea0", cursor:"pointer" });
-  const rIco = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"14px", height:"14px", border:"1px solid rgba(255,255,255,0.16)", borderRadius:"3px", fontSize:"11px", color:"#d97757", border:"none" }, "⏺");
+  const rIco = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"14px", height:"14px", border:"1px solid rgba(255,255,255,0.16)", borderRadius:"3px", fontSize:"11px", color:"#8ab4f8", border:"none" }, "⏺");
   const t0 = performance.now(); startBtn.style.display = "none"; stopBtn.style.display = "inline-block";
   const lbl = el("span", {}, cmdTxt + " · Thinking…");
   const diff = el("span", { fontSize:"11px", marginLeft:"4px" });
