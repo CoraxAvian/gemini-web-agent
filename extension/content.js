@@ -9,7 +9,7 @@ const plusBtn = el('button', { background:'transparent', color:'#9aa0a6', border
 const dirLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', cursor:'pointer', color:'#bdc1c6' }, '📁 ' + (cwdIn.value.split('/').pop() || 'Desktop'));
 const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '💻 Local');
 const brLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '⑂ main');
-leftGrp.append(plusBtn, dirLbl, envLbl, brLbl);
+leftGrp.append(dirLbl, envLbl, brLbl);
 const rightGrp = el('div', { display:'flex', alignItems:'center', gap:'12px' });
 const modeBtn = el('button', { background:'transparent', color:'#9aa0a6', border:'none', cursor:'pointer', fontSize:'12px', padding:'2px 6px', borderRadius:'6px' }, state.mode === 'auto' ? 'Auto ⌄' : state.mode === 'confirm' ? 'Confirm ⌄' : 'Plan ⌄');
 const startBtn = el('button', { background:'#303134', color:'#e8eaed', border:'1px solid #3c4043', borderRadius:'99px', padding:'3px 11px', cursor:'pointer', fontSize:'11.5px', fontWeight:'500' }, '▶ Start');
@@ -23,7 +23,7 @@ addPopItem('↺', 'Rewind last edit', '', () => chrome.runtime.sendMessage({ typ
 const permVal = addPopItem('🛡', 'Permission mode', (state.mode[0].toUpperCase() + state.mode.slice(1)) + ' ›', () => modeBtn.click());
 bar.append(pop, leftGrp, rightGrp);
 document.body.appendChild(bar);
-plusBtn.onclick = e => { e.stopPropagation(); pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; };
+dirLbl.onclick = e => { e.stopPropagation(); pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; };
 document.addEventListener('click', () => pop.style.display = 'none');
 dirLbl.onclick = () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); localStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); } };
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
@@ -39,19 +39,19 @@ function renderCard(b, p) {
   const fn = (p.path || "").split("/").pop();
   const title = p.label || (p.tool === "read_file" ? "Read " + (fn || "file") : p.tool === "edit_file" ? "Edited " + (fn || "file") : p.tool === "write_file" ? "Wrote " + (fn || "file") : (map[p.tool] || p.tool));
   const cmdTxt = p.tool === "bash" ? "Ran " + (p.command || "").slice(0, 66) : title;
-  let w = b; for (let i = 0; i < 6 && w.parentElement && w.parentElement.innerText.length < b.innerText.length + 300; i++) { w = w.parentElement; if ((w.innerText || "").includes("Use code with caution")) break; }
-  let g = state.grp && document.body.contains(state.grp.wrap) && Date.now() - state.grp.ts < 60000 ? state.grp : null;
+  let w = b.closest("pre")?.parentElement || b.closest("pre") || b;
+  let g = null;
   if (!g) {
     const wrap = el("div", { margin:"8px 0", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif", fontSize:"13px", color:"#9aa0a6" }); wrap.className = "la-grp";
     const top = el("div", { display:"flex", alignItems:"center", justifyContent:"space-between", gap:"10px", cursor:"pointer", userSelect:"none" });
     const hTxt = el("span", { color:"#9aa0a6", fontSize:"13px" }, title + " ›");
-    const list = el("div", { display:"none", flexDirection:"column", gap:"5px", marginTop:"6px", paddingLeft:"12px", borderLeft:"1px solid rgba(255,255,255,0.1)" });
-    const imgWrap = el("div", { display:"none", flexDirection:"column", gap:"6px", marginTop:"8px" });
+    const list = el("div", { display:"flex", flexDirection:"column", gap:"5px", marginTop:"6px", paddingLeft:"12px", borderLeft:"1px solid rgba(255,255,255,0.1)" });
+    const imgWrap = el("div", { display:"flex", flexDirection:"column", gap:"6px", marginTop:"8px" });
     const imgHdr = el("div", { fontSize:"13px", color:"#9aa0a6", cursor:"pointer", userSelect:"none" }, "Viewed 1 image ›");
     const imgs = el("div", { display:"flex", flexWrap:"wrap", gap:"8px" });
     let imgOp = true; imgHdr.onclick = () => { imgOp = !imgOp; imgs.style.display = imgOp ? "flex" : "none"; };
     imgWrap.append(imgHdr, imgs);
-    let op = false; top.append(hTxt);
+    let op = true; top.append(hTxt);
     top.onclick = () => { op = !op; list.style.display = op ? "flex" : "none"; hTxt.textContent = hTxt.textContent.replace(/[›⌄]$/, op ? "⌄" : "›"); };
     wrap.append(top, list, imgWrap);
     w.replaceWith(wrap);
