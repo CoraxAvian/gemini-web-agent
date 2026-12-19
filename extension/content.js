@@ -1,4 +1,4 @@
-let state = { mode: 'confirm', autoSend: true, todosOpen: false, seen: new WeakSet() };
+let state = { mode: localStorage.getItem('la_mode') || 'auto', autoSend: true, todosOpen: false, seen: new WeakSet() };
 const el = (t, st, txt) => {
   const e = document.createElement(t);
   if (st) Object.assign(e.style, st);
@@ -36,7 +36,7 @@ bar.id = 'la-bar'; document.body.appendChild(bar);
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable="true"]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.bottom = (window.innerHeight - r.top + 10) + 'px'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; const sc = document.querySelector('main, [role="main"]'); if (sc) sc.style.paddingBottom = '130px'; } }, 200);
 const modes = [['confirm','Confirm','#fbbf24','rgba(251,191,36,0.12)'],['auto','⚡ Auto','#34d399','rgba(52,211,153,0.14)'],['plan','Plan','#60a5fa','rgba(96,165,250,0.12)']];
-modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; modeBtn.textContent = modes[i][1]; modeBtn.style.color = modes[i][2]; modeBtn.style.background = modes[i][3]; };
+modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; localStorage.setItem('la_mode', state.mode); modeBtn.textContent = modes[i][1]; modeBtn.style.color = modes[i][2]; modeBtn.style.background = modes[i][3]; };
 todoBtn.onclick = e => { e.stopPropagation(); state.todosOpen = !state.todosOpen; todoPop.style.display = state.todosOpen ? 'block' : 'none'; };
 const bt = String.fromCharCode(96).repeat(3);
 const sendChat = (t, sub) => {
@@ -93,7 +93,7 @@ function renderCard(b, p) {
   } else ex();
 }
 state.seen = new WeakSet();
-const scan = () => { if (document.querySelector('button[aria-label*="Stop" i]')) return; document.querySelectorAll('code').forEach(b => {
+const scan = () => document.querySelectorAll('code').forEach(b => {
   const raw = b.innerText.trim();
   if (state.seen.has(b) || raw.includes('Tool Output:') || raw.includes('"exact"')) return;
   const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
@@ -103,5 +103,3 @@ const scan = () => { if (document.querySelector('button[aria-label*="Stop" i]'))
 window.__laScan = scan; scan();
 new MutationObserver(scan).observe(document.body, { childList:true, subtree:true });
 setInterval(scan, 600);
-
-}
