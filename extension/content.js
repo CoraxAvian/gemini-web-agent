@@ -56,7 +56,7 @@ function renderCard(b, p) {
   const bd = el("div", { display:"none", margin:"4px 0 4px 20px", padding:"6px 8px", background:"rgba(20,22,28,0.85)", borderRadius:"6px", fontSize:"11px", fontFamily:"monospace" });
   row.onclick = () => { bd.style.display = bd.style.display === "none" ? "block" : "none"; };
   g.list.append(row, bd);
-  const ex = () => { p.cwd = cwdIn.value.trim() || "~/Desktop"; chrome.runtime.sendMessage({ type:"EXEC_TOOL", payload:p }, r => {
+  const ex = () => { p.cwd = p.cwd || cwdIn.value.trim() || "~/Desktop"; chrome.runtime.sendMessage({ type:"EXEC_TOOL", payload:p }, r => {
     lbl.textContent = cmdTxt;
     if (r.error) lbl.style.color = "#f87171";
     if (typeof r.added === "number") { diff.append(el("span", { color:"#34d399", marginRight:"4px" }, "+" + r.added), el("span", { color:"#f87171" }, "-" + (r.removed || 0))); }
