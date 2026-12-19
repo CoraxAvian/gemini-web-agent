@@ -26,7 +26,7 @@ function renderCard(b, p) {
   const c = el('div', { margin:'10px 0', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif', fontSize:'13px', color:'#8e8ea0' });
   const top = el('div', { display:'inline-flex', alignItems:'center', gap:'7px', cursor:'pointer', userSelect:'none' });
   
-  const lbl = el('span', { color:'#9aa0a6' }, map[p.tool] || p.tool);
+  const desc = p.tool === 'bash' ? 'Ran ' + (p.command || '').slice(0, 65) : (map[p.tool] || p.tool); const lbl = el('span', { color:'#9aa0a6', fontFamily:'ui-monospace,monospace', fontSize:'12px' }, desc);
   const bd = el('div', { display:'none', marginTop:'6px', padding:'8px', background:'rgba(20,22,28,0.85)', borderRadius:'8px', fontSize:'11px', fontFamily:'monospace' });
   top.onclick = () => { bd.style.display = bd.style.display === 'none' ? 'block' : 'none'; };
   lbl.textContent += " ›"; top.append(lbl); c.append(top, bd);
@@ -39,7 +39,7 @@ function renderCard(b, p) {
 const hideOutputs = () => document.querySelectorAll('div, span, p').forEach(u => {
   if (state.seen.has(u) || u.children.length > 6) return;
   const tx = (u.innerText || '').trim();
-  if (tx.startsWith('Tool Output:') && tx.length < 6000) {
+  if ((tx.startsWith('Tool Output:') || tx.startsWith('Continue autonomously:') || tx.startsWith('My local Chrome extension')) && tx.length < 6000) {
     state.seen.add(u);
     let box = u;
     while (box.parentElement && box.parentElement.innerText.length < tx.length + 45 && box.parentElement.tagName !== 'MAIN' && !box.parentElement.querySelector('code, pre, [data-response], .markdown')) { box = box.parentElement; }
