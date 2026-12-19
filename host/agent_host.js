@@ -76,7 +76,7 @@ process.stdin.on('readable', () => {
       if (!parts.length) { const f = rp(cwd, 'AGENT.md'); fs.writeFileSync(f, '# Workspace Memory (AGENT.md)\n\n## Commands\n- Build: \n- Test: \n\n## Rules\n- \n'); parts.push(fs.readFileSync(f, 'utf8')); }
       out.content = parts.join('\n\n'); out.status = 'Workspace memory loaded';
     } else if (r.tool === 'sandbox') {
-      const port = r.port || 4173, route = r.route || '/', url = r.url || `http://127.0.0.1:${port}${route}`, cmd = r.command || `python3 -m http.server ${port} --bind 127.0.0.1`;
+      const port = r.port || 4173, route = r.route || '/', url = r.url || `http://127.0.0.1:${port}${route}`, cmd = r.command || `python3 -m http.server ${port} --bind 127.0.0.1 --directory ${JSON.stringify(cwd)}`;
       const chromeBin = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
       const script = `rm -f /tmp/la_sb.png /tmp/la_sb.jpg; (${cmd}) >/tmp/la_sb.log 2>&1 & PID=$!; trap "kill $PID 2>/dev/null || true" EXIT; for i in $(seq 1 25); do curl -s ${JSON.stringify(url)} >/dev/null && break; sleep 0.3; done; "${chromeBin}" --headless=new --user-data-dir=/tmp/la_chrome_prof --no-first-run --no-default-browser-check --disable-gpu --window-size=1280,800 --virtual-time-budget=3000 --screenshot=/tmp/la_sb.png ${JSON.stringify(url)} 2>/dev/null; sips -Z 640 -s format jpeg -s formatOptions 75 /tmp/la_sb.png --out /tmp/la_sb.jpg >/dev/null 2>&1 || true; "${chromeBin}" --headless --disable-gpu --virtual-time-budget=3000 --dump-dom ${JSON.stringify(url)} 2>/tmp/la_chrome.err | head -c 3500; echo "\n--- SERVER LOG ---"; tail -n 15 /tmp/la_sb.log`;
       const res = sh(script, cwd, r.timeout || 25000);
