@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Gemini Local Agent",
+  "name": "Google Search AI Local Agent",
   "version": "5.1",
   "permissions": [
     "nativeMessaging",
@@ -8,7 +8,8 @@
     "scripting"
   ],
   "host_permissions": [
-    "*://*about:sanitized*"
+    "*://*about:sanitized*",
+    "*://*.google.gr/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -16,9 +17,12 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*about:sanitized*"
+        "*://*about:sanitized*",
+        "*://*.google.gr/*"
       ],
-      "css": ["theme.css"], "js": ["content.js"],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
