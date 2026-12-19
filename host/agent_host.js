@@ -33,14 +33,14 @@ process.stdin.on('readable', () => {
         catch (e) { out.files[fp] = 'ERROR: ' + e.message; }
       }
     } else if (r.tool === 'write_file') {
-      const f = rp(cwd, r.path); bk(cwd, f); fs.mkdirSync(path.dirname(f), { recursive: true });
-      fs.writeFileSync(f, r.content, 'utf8'); out.status = 'Written: ' + path.relative(cwd, f);
+      const f = rp(cwd, r.path), prev = fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').length : 0; bk(cwd, f); fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, r.content, 'utf8'); out.added = r.content.split('\n').length; out.removed = prev; out.status = 'Written: ' + path.relative(cwd, f);
     } else if (r.tool === 'edit_file') {
       const f = rp(cwd, r.path), d = fs.readFileSync(f, 'utf8');
       if (!d.includes(r.old_str)) throw new Error('old_str not found in ' + path.basename(f) + '. Read the file first to verify exact whitespace.');
       bk(cwd, f);
       const updated = r.replace_all ? d.split(r.old_str).join(r.new_str) : d.replace(r.old_str, r.new_str);
-      fs.writeFileSync(f, updated, 'utf8'); out.status = 'Edited: ' + path.relative(cwd, f);
+      fs.writeFileSync(f, updated, 'utf8'); out.added = r.new_str.split('\n').length; out.removed = r.old_str.split('\n').length; out.status = 'Edited: ' + path.relative(cwd, f);
     } else if (r.tool === 'multi_edit') {
       for (const e of r.edits) {
         const f = rp(cwd, e.path), d = fs.readFileSync(f, 'utf8');
@@ -75,12 +75,6 @@ process.stdin.on('readable', () => {
       for (const name of ['CLAUDE.md', 'AGENTS.md', 'AGENT.md']) { const f = rp(cwd, name); if (fs.existsSync(f)) parts.push(`--- ${name} ---\n` + fs.readFileSync(f, 'utf8')); }
       if (!parts.length) { const f = rp(cwd, 'AGENT.md'); fs.writeFileSync(f, '# Workspace Memory (AGENT.md)\n\n## Commands\n- Build: \n- Test: \n\n## Rules\n- \n'); parts.push(fs.readFileSync(f, 'utf8')); }
       out.content = parts.join('\n\n'); out.status = 'Workspace memory loaded';
-    } else if (r.tool === 'sandbox') {
-      const url = r.url || 'http://127.0.0.1:4173', cmd = r.command || 'python3 -m http.server 4173';
-      const chromeBin = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-      const script = `(${cmd}) >/tmp/la_sb.log 2>&1 & PID=$!; trap "kill $PID 2>/dev/null || true" EXIT; for i in $(seq 1 25); do curl -s ${JSON.stringify(url)} >/dev/null && break; sleep 0.3; done; "${chromeBin}" --headless --disable-gpu --virtual-time-budget=3000 --dump-dom ${JSON.stringify(url)} 2>/tmp/la_chrome.err | head -c 4000; echo "\n--- SERVER LOG ---"; tail -n 20 /tmp/la_sb.log`;
-      const res = sh(script, cwd, r.timeout || 25000);
-      if (res.ok) out.sandbox_output = res.out; else out.error = res.out;
     } else if (r.tool === 'sandbox') {
       const port = r.port || 4173, route = r.route || '/', url = r.url || `http://127.0.0.1:${port}${route}`, cmd = r.command || `python3 -m http.server ${port} --bind 127.0.0.1 --directory ${JSON.stringify(cwd)}`;
       const chromeBin = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

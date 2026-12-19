@@ -11,7 +11,7 @@ const startBtn = el('button', { background:'linear-gradient(135deg,#2563eb,#1d4e
 const rwBtn = el('button', { background:'rgba(248,113,113,0.1)', color:'#f87171', border:'1px solid rgba(248,113,113,0.25)', borderRadius:'8px', padding:'5px 9px', cursor:'pointer', fontFamily:'monospace' }, '↺ /rewind');
 bar.append(dot, el('span', { color:'#60a5fa' }, '⌘'), cwdIn, modeBtn, startBtn, rwBtn);
 document.body.appendChild(bar); document.body.style.paddingBottom = '120px'; document.body.style.paddingBottom = '120px'; document.body.style.paddingBottom = '120px';
-const getBox = () => [...document.querySelectorAll('textarea, [contenteditable="true"]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
+const getBox = () => [...document.querySelectorAll('textarea, [contenteditable]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.bottom = (window.innerHeight - r.top + 10) + 'px'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; const sc = document.querySelector('main, [role="main"]'); if (sc) sc.style.paddingBottom = '130px'; } }, 200);
 const modes = [['auto','⚡ Auto','#34d399','rgba(52,211,153,0.14)'],['confirm','Confirm','#fbbf24','rgba(251,191,36,0.12)'],['plan','Plan','#60a5fa','rgba(96,165,250,0.12)']];
 modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; localStorage.setItem('la_mode', state.mode); modeBtn.textContent = modes[i][1]; modeBtn.style.color = modes[i][2]; modeBtn.style.background = modes[i][3]; };
@@ -20,29 +20,57 @@ const sendChat = (t, sub) => { const b = getBox(); if (!b || (document.activeEle
 startBtn.onclick = e => { e.stopPropagation(); sendChat("Generate a sample JSON fixture matching {\"tool\":\"ls\",\"label\":\"Listed workspace files\",\"path\":\".\"} for my unit test in " + (cwdIn.value.trim()||"~/Desktop") + ". Output ONLY the JSON block.", true); };
 rwBtn.onclick = e => { e.stopPropagation(); chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'rewind', cwd:cwdIn.value } }, r => alert(r.status || r.error)); };
 function renderCard(b, p) {
-  const nl = '\n';
-  const icons = { bash:'›_', grep:'⌕', tree:'⌕', ls:'⌕', read_file:'▤', read_files:'▤', edit_file:'✎', write_file:'✎' };
-  const map = { bash:'Ran a command', sandbox:'Tested app in sandbox', read_file:'Read '+(p.path||'file'), read_files:'Read files', edit_file:'Edited '+(p.path||'file'), write_file:'Wrote '+(p.path||'file'), ls:'Listed '+(p.path||'.'), tree:'Scanned tree', grep:'Searched '+(p.pattern||'code') };
-  const c = el('div', { margin:'10px 0', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif', fontSize:'13px', fontFamily:'ui-monospace,monospace', color:'#8e8ea0' });
-  const top = el('div', { display:'inline-flex', alignItems:'center', gap:'7px', cursor:'pointer', userSelect:'none' });
-  
-  const fn = (p.path || '').split('/').pop(); const desc = p.label || (p.tool === 'bash' ? 'Ran ' + (p.command || '').slice(0, 52) : p.tool === 'read_file' ? 'Read ' + (fn || 'file') : p.tool === 'edit_file' ? 'Edited ' + (fn || 'file') : p.tool === 'write_file' ? 'Wrote ' + (fn || 'file') : (map[p.tool] || p.tool)); const lbl = el('span', { color:'#9aa0a6', fontSize:'13px', fontFamily:'ui-monospace,monospace' }, desc);
-  const bd = el('div', { display:'none', marginTop:'6px', padding:'8px', background:'rgba(20,22,28,0.85)', borderRadius:'8px', fontSize:'11px', fontFamily:'monospace' });
-  top.onclick = () => { bd.style.display = bd.style.display === 'none' ? 'block' : 'none'; };
-  lbl.textContent += " ⌄"; top.append(lbl); c.append(top, bd);
-  let w = b; for (let i = 0; i < 6 && w.parentElement && w.parentElement.innerText.length < b.innerText.length + 300; i++) { w = w.parentElement; if ((w.innerText || '').includes('Use code with caution')) break; }
-  w.replaceWith(c);
-  const ex = () => { p.cwd = cwdIn.value.trim() || '~/Desktop'; chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:p }, r => { if (r.error) lbl.style.color = '#f87171'; bd.textContent = ''; bd.append(el('pre', { margin:'0', whiteSpace:'pre-wrap', color:'#94a3b8', maxHeight:'140px', overflow:'auto' }, (r.output || r.entries || r.tree || r.status || r.content || r.files || r.matches || r.error || '').slice(0, 500))); sendChat(nl + 'Tool Output:' + nl + bt + 'json' + nl + JSON.stringify(r, null, 2) + nl + bt + nl + 'Continue autonomously: output ONLY the next JSON tool block if more steps remain, or summarize if completely done.', state.autoSend); }); };
-  const mut = ['bash','write_file','edit_file','multi_edit','notebook_edit'].includes(p.tool);
-  if (state.mode === 'confirm' && mut) { bd.style.display = 'block'; bd.textContent = (p.command || p.old_str || p.content || '').slice(0, 200); const y = el('button', { background:'#16a34a', color:'#fff', border:'none', borderRadius:'6px', padding:'4px 10px', marginLeft:'8px', cursor:'pointer' }, 'Allow'); y.onclick = () => { bd.style.display = 'none'; ex(); }; bd.append(y); } else ex();
+  const nl = "\n";
+  const map = { bash:"Ran a command", sandbox:"Tested app in sandbox", read_file:"Read "+(p.path||"file"), read_files:"Read files", edit_file:"Edited "+(p.path||"file"), write_file:"Wrote "+(p.path||"file"), ls:"Listed "+(p.path||"."), tree:"Scanned tree", grep:"Searched "+(p.pattern||"code") };
+  const fn = (p.path || "").split("/").pop();
+  const title = p.label || (p.tool === "read_file" ? "Read " + (fn || "file") : p.tool === "edit_file" ? "Edited " + (fn || "file") : p.tool === "write_file" ? "Wrote " + (fn || "file") : (map[p.tool] || p.tool));
+  const cmdTxt = p.tool === "bash" ? "Ran " + (p.command || "").slice(0, 66) : title;
+  let w = b; for (let i = 0; i < 6 && w.parentElement && w.parentElement.innerText.length < b.innerText.length + 300; i++) { w = w.parentElement; if ((w.innerText || "").includes("Use code with caution")) break; }
+  let g = state.grp && document.body.contains(state.grp.wrap) && Date.now() - state.grp.ts < 60000 ? state.grp : null;
+  if (!g) {
+    const wrap = el("div", { margin:"10px 0", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif", fontSize:"13px", color:"#8e8ea0" });
+    const top = el("div", { display:"inline-flex", alignItems:"center", gap:"7px", cursor:"pointer", userSelect:"none" });
+    const ico = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"15px", height:"15px", border:"1px solid rgba(255,255,255,0.22)", borderRadius:"4px", fontSize:"9px", fontFamily:"monospace", color:"#9aa0a6" }, ">_");
+    const hTxt = el("span", { color:"#9aa0a6", fontSize:"13px" }, title + " ⌄");
+    const list = el("div", { display:"flex", flexDirection:"column", gap:"5px", marginTop:"6px", paddingLeft:"18px" });
+    const imgWrap = el("div", { display:"none", flexDirection:"column", gap:"6px", marginTop:"10px" });
+    const imgHdr = el("div", { fontSize:"13px", color:"#9aa0a6", cursor:"pointer" }, "Viewed 1 image ⌄");
+    const imgs = el("div", { display:"flex", flexWrap:"wrap", gap:"8px" });
+    imgWrap.append(imgHdr, imgs);
+    let op = true; top.append(ico, hTxt);
+    top.onclick = () => { op = !op; list.style.display = op ? "flex" : "none"; };
+    wrap.append(top, list, imgWrap);
+    w.replaceWith(wrap);
+    g = state.grp = { wrap, hTxt, list, imgWrap, imgHdr, imgs, n:0, imgN:0, ts:Date.now() };
+  } else { w.remove(); g.ts = Date.now(); }
+  g.n++;
+  g.hTxt.textContent = (p.label || (g.n === 1 ? title : "Ran " + g.n + " commands")) + " ⌄";
+  const row = el("div", { display:"flex", alignItems:"center", gap:"7px", fontSize:"12px", fontFamily:"ui-monospace,monospace", color:"#8e8ea0", cursor:"pointer" });
+  const rIco = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"14px", height:"14px", border:"1px solid rgba(255,255,255,0.16)", borderRadius:"3px", fontSize:"8px", color:"#8e8ea0" }, ">_");
+  const lbl = el("span", {}, cmdTxt + " (working...)");
+  const diff = el("span", { fontSize:"11px", marginLeft:"4px" });
+  row.append(rIco, lbl, diff);
+  const bd = el("div", { display:"none", margin:"4px 0 4px 20px", padding:"6px 8px", background:"rgba(20,22,28,0.85)", borderRadius:"6px", fontSize:"11px", fontFamily:"monospace" });
+  row.onclick = () => { bd.style.display = bd.style.display === "none" ? "block" : "none"; };
+  g.list.append(row, bd);
+  const ex = () => { p.cwd = cwdIn.value.trim() || "~/Desktop"; chrome.runtime.sendMessage({ type:"EXEC_TOOL", payload:p }, r => {
+    lbl.textContent = cmdTxt;
+    if (r.error) lbl.style.color = "#f87171";
+    if (typeof r.added === "number") { diff.append(el("span", { color:"#34d399", marginRight:"4px" }, "+" + r.added), el("span", { color:"#f87171" }, "-" + (r.removed || 0))); }
+    if (r.screenshot_b64) { g.imgWrap.style.display = "flex"; g.imgN++; g.imgHdr.textContent = "Viewed " + g.imgN + (g.imgN === 1 ? " image ⌄" : " images ⌄"); const im = el("img", { width:"180px", height:"112px", objectFit:"cover", borderRadius:"8px", border:"1px solid rgba(255,255,255,0.14)" }); im.src = "data:image/jpeg;base64," + r.screenshot_b64; g.imgs.append(im); delete r.screenshot_b64; }
+    bd.textContent = ""; bd.append(el("pre", { margin:"0", whiteSpace:"pre-wrap", color:"#94a3b8", maxHeight:"140px", overflow:"auto" }, (r.sandbox_output || r.output || r.entries || r.tree || r.status || r.content || r.files || r.matches || r.error || "").slice(0, 500)));
+    sendChat(nl + 'Tool Output:' + nl + bt + "json" + nl + JSON.stringify(r, null, 2) + nl + bt + nl + 'Continue autonomously:' + " write a 1-sentence progress note and output the next JSON tool block if more steps remain, or summarize if completely done.", state.autoSend);
+  }); };
+  const mut = ["bash","write_file","edit_file","multi_edit","notebook_edit"].includes(p.tool);
+  if (state.mode === "confirm" && mut) { bd.style.display = "block"; bd.textContent = (p.command || p.old_str || p.content || "").slice(0, 200); const y = el("button", { background:"#16a34a", color:"#fff", border:"none", borderRadius:"6px", padding:"4px 10px", marginLeft:"8px", cursor:"pointer" }, "Allow"); y.onclick = () => { bd.style.display = "none"; ex(); }; bd.append(y); } else ex();
 }
-const hideOutputs = () => document.querySelectorAll('div, span, p').forEach(u => {
+const hideOutputs = () => document.querySelectorAll("div, span, p").forEach(u => {
   if (state.seen.has(u) || u.children.length > 6) return;
-  const tx = (u.innerText || '').trim();
-  if ((tx.startsWith('Tool Output:') || tx.startsWith('Continue autonomously:') || tx.startsWith('My local Chrome extension')) && tx.length < 6000) {
+  const tx = (u.innerText || "").trim();
+  if ((tx.startsWith('Tool Output:') || tx.startsWith('Continue autonomously:') || tx.startsWith("Generate a sample JSON fixture")) && tx.length < 6000) {
     state.seen.add(u);
     let box = u.parentElement || u;
-    if (!box.querySelector('textarea, [contenteditable="true"], #la-bar')) box.style.display = 'none';
+    if (!box.querySelector("textarea, [contenteditable], #la-bar")) box.style.display = "none";
   }
 });
 const scan = () => {
