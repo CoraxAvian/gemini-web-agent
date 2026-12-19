@@ -44,7 +44,7 @@ function renderCard(b, p) {
   if (!g) {
     const wrap = el("div", { margin:"8px 0", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif", fontSize:"13px", color:"#9aa0a6" }); wrap.className = "la-grp";
     const top = el("div", { display:"flex", alignItems:"center", justifyContent:"space-between", gap:"10px", cursor:"pointer", userSelect:"none" });
-    const hTxt = el("span", { color:"#9aa0a6", fontSize:"13px" }, title + " ›");
+    const hTxt = el("span", { color:"#9aa0a6", fontSize:"13px" }, title + " ⌄");
     const list = el("div", { display:"flex", flexDirection:"column", gap:"5px", marginTop:"6px", paddingLeft:"12px", borderLeft:"1px solid rgba(255,255,255,0.1)" });
     const imgWrap = el("div", { display:"flex", flexDirection:"column", gap:"6px", marginTop:"8px" });
     const imgHdr = el("div", { fontSize:"13px", color:"#9aa0a6", cursor:"pointer", userSelect:"none" }, "Viewed 1 image ›");
@@ -58,7 +58,7 @@ function renderCard(b, p) {
     g = state.grp = { wrap, top, hTxt, list, imgWrap, imgHdr, imgs, acts:[], n:0, imgN:0, ts:Date.now() };
   } else { w.remove(); g.ts = Date.now(); }
   g.n++; if (!g.acts.includes(title)) g.acts.push(title);
-  g.hTxt.textContent = (g.n === 1 ? title : "Ran " + g.n + " commands, " + g.acts.slice(-1)[0].toLowerCase()) + " ›";
+  g.hTxt.textContent = (g.n === 1 ? title : "Ran " + g.n + " commands, " + g.acts.slice(-1)[0].toLowerCase()) + " ⌄";
   const row = el("div", { display:"flex", alignItems:"center", gap:"7px", fontSize:"12px", fontFamily:"ui-monospace,monospace", color:"#8e8ea0", cursor:"pointer" });
   const rIco = el("span", { display:"inline-flex", alignItems:"center", justifyContent:"center", width:"14px", height:"14px", border:"1px solid rgba(255,255,255,0.16)", borderRadius:"3px", fontSize:"8px", color:"#8e8ea0" }, ">_");
   const t0 = performance.now(); startBtn.style.display = "none"; stopBtn.style.display = "inline-block";
