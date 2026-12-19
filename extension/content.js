@@ -1,13 +1,13 @@
-document.getElementById('la-bar')?.remove(); if(!document.getElementById('la-cc-css')){const l=document.createElement('link');l.id='la-cc-css';l.rel='stylesheet';l.href=chrome.runtime.getURL('theme.css');document.head.appendChild(l);}
+document.getElementById('la-bar')?.remove(); document.getElementById('la-cc-css')?.remove();
 let state = { mode: localStorage.getItem('la_mode') || 'auto', autoSend: true, todosOpen: false, seen: new WeakSet() };
 const el = (t, st, txt) => { const e = document.createElement(t); if (st) Object.assign(e.style, st); if (txt) e.textContent = txt; return e; };
-const bar = el('div', { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'6px 12px', position:'fixed', bottom:'6px', left:'50%', transform:'translateX(-50%)', width:'min(760px, 92vw)', boxSizing:'border-box', zIndex:'2147483647', background:'transparent', fontSize:'12px', color:'#9aa0a6', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' });
+const bar = el('div', { display:'flex', alignItems:'center', justifyContent:'center', gap:'20px', padding:'6px 12px', position:'fixed', bottom:'6px', left:'50%', transform:'translateX(-50%)', width:'min(760px, 92vw)', boxSizing:'border-box', zIndex:'2147483647', background:'transparent', fontSize:'12px', color:'#9aa0a6', fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' });
 bar.id = 'la-bar';
 const cwdIn = el('input', { display:'none' }); cwdIn.value = localStorage.getItem('la_cwd') || '~/Desktop';
 const leftGrp = el('div', { display:'flex', alignItems:'center', gap:'14px' });
 const plusBtn = el('button', { background:'transparent', color:'#9aa0a6', border:'1px solid #3c4043', borderRadius:'50%', width:'22px', height:'22px', cursor:'pointer', fontSize:'14px', lineHeight:'1', display:'inline-flex', alignItems:'center', justifyContent:'center' }, '+');
 const dirLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', cursor:'pointer', color:'#bdc1c6' }, '📁 ' + (cwdIn.value.split('/').pop() || 'Desktop'));
-const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#d97757', fontWeight:'600' }, '✳ claude-code');
+const envLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '💻 Local');
 const brLbl = el('span', { display:'inline-flex', alignItems:'center', gap:'5px', color:'#9aa0a6' }, '⑂ main');
 leftGrp.append(plusBtn, dirLbl, envLbl, brLbl);
 const stopBtn=el("button",{display:"none"}),diffPill=el("span",{display:"none"});const rightGrp = el('div', { display:'flex', alignItems:'center', gap:'12px' });
@@ -17,18 +17,47 @@ const dot = el('span', { width:'7px', height:'7px', borderRadius:'50%', backgrou
 rightGrp.append(modeBtn, startBtn, dot);
 const pop = el('div', { display:'none', position:'absolute', bottom:'34px', left:'8px', width:'230px', background:'#252629', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'14px', padding:'6px', boxShadow:'0 12px 32px rgba(0,0,0,0.55)', color:'#e8eaed', fontSize:'13px' });
 const addPopItem = (ico, txt, rTxt, fn) => { const r = el('div', { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 10px', borderRadius:'8px', cursor:'pointer' }); r.onmouseenter = () => r.style.background = 'rgba(255,255,255,0.06)'; r.onmouseleave = () => r.style.background = 'transparent'; const l = el('span', {}, ico + '  ' + txt); const rt = el('span', { color:'#9aa0a6', fontSize:'12px' }, rTxt || ''); r.append(l, rt); r.onclick = e => { e.stopPropagation(); pop.style.display = 'none'; fn(); }; pop.appendChild(r); return rt; };
-addPopItem('📁', 'Add folder', '', () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); localStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); } });
+addPopItem('📁', 'Add folder', '', () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); localStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); syncBranch(); } });
 addPopItem('[/]', 'Load AGENT.md', '', () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'init_agent_md', cwd:cwdIn.value } }, r => alert(r.status || r.error)));
 addPopItem('↺', 'Rewind last edit', '', () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'rewind', cwd:cwdIn.value } }, r => alert(r.status || r.error)));
 const permVal = addPopItem('🛡', 'Permission mode', (state.mode[0].toUpperCase() + state.mode.slice(1)) + ' ›', () => modeBtn.click());
 bar.append(pop, leftGrp, rightGrp);
+
+const syncBranch = () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'bash', command:'git rev-parse --abbrev-ref HEAD 2>/dev/null || echo main', cwd:cwdIn.value } }, r => { const b = (r && r.output || '').trim().split('\n')[0]; if (b) brLbl.textContent = '⑂ ' + b; });
+syncBranch();
+addPopItem('📊', 'Git status (/status)', '', () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'git_status', cwd:cwdIn.value } }, r => alert(r.status || r.error || 'Clean working tree')));
+addPopItem('🗜', 'Compact context (/compact)', '', () => sendChat('Summarize our progress, modified files, and remaining tasks into a concise 5-bullet checkpoint so we can continue cleanly.', true));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey) return;
+  const b = getBox(); if (!b || document.activeElement !== b) return;
+  const v = ((b.value ?? b.innerText) || '').trim();
+  if (!v.startsWith('/')) return;
+  const cmd = v.split(/\s+/)[0].toLowerCase();
+  const cmds = {
+    '/status': () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'git_status', cwd:cwdIn.value } }, r => alert(r.status || r.error || 'Clean working tree')),
+    '/diff': () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'bash', command:'git diff --stat', cwd:cwdIn.value } }, r => alert(r.output || r.error || 'No unstaged changes')),
+    '/rewind': () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'rewind', cwd:cwdIn.value } }, r => alert(r.status || r.error)),
+    '/init': () => chrome.runtime.sendMessage({ type:'EXEC_TOOL', payload:{ tool:'init_agent_md', cwd:cwdIn.value } }, r => alert(r.status || r.error)),
+    '/compact': () => setTimeout(() => sendChat('Summarize our progress, modified files, and remaining tasks into a concise 5-bullet checkpoint so we can continue cleanly.', true), 50),
+    '/auto': () => { state.mode='auto'; localStorage.setItem('la_mode','auto'); modeBtn.textContent='Auto ⌄'; permVal.textContent='Auto ›'; },
+    '/confirm': () => { state.mode='confirm'; localStorage.setItem('la_mode','confirm'); modeBtn.textContent='Confirm ⌄'; permVal.textContent='Confirm ›'; },
+    '/plan': () => { state.mode='plan'; localStorage.setItem('la_mode','plan'); modeBtn.textContent='Plan ⌄'; permVal.textContent='Plan ›'; }
+  };
+  if (cmds[cmd]) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (b.tagName === 'TEXTAREA') { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(b, ''); b.dispatchEvent(new Event('input', { bubbles:true })); }
+    else { b.innerText = ''; b.dispatchEvent(new Event('input', { bubbles:true })); }
+    cmds[cmd]();
+  }
+}, true);
+
 document.body.appendChild(bar);
 plusBtn.onclick = e => { e.stopPropagation(); pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; };
 document.addEventListener('click', () => pop.style.display = 'none');
 dirLbl.onclick = () => { const v = prompt('Workspace folder:', cwdIn.value); if (v) { cwdIn.value = v.trim(); localStorage.setItem('la_cwd', cwdIn.value); dirLbl.textContent = '📁 ' + (cwdIn.value.split('/').pop() || cwdIn.value); } };
 const getBox = () => [...document.querySelectorAll('textarea, [contenteditable]')].find(x => x.offsetParent !== null && x.getBoundingClientRect().top > 100);
 setInterval(() => { const b = getBox(); if (!b) return; const w = b.closest('form') || b.parentElement?.parentElement?.parentElement || b; const r = w.getBoundingClientRect(); if (r.top > 100) { bar.style.top = (r.bottom + 4) + 'px'; bar.style.bottom = 'auto'; bar.style.width = Math.min(760, Math.max(320, r.width)) + 'px'; } }, 200);
-const modes = [['auto','⏵⏵ accept edits on','Auto ›'],['confirm','⏵ ask before edits','Confirm ›'],['plan','⏸ plan mode on','Plan ›']]; modeBtn.style.color='#d97757'; modeBtn.textContent=modes.find(m=>m[0]===state.mode)[1];
+const modes = [['auto','Auto ⌄','Auto ›'],['confirm','Confirm ⌄','Confirm ›'],['plan','Plan ⌄','Plan ›']];
 modeBtn.onclick = e => { e.stopPropagation(); const i = (modes.findIndex(m => m[0] === state.mode) + 1) % modes.length; state.mode = modes[i][0]; localStorage.setItem('la_mode', state.mode); modeBtn.textContent = modes[i][1]; permVal.textContent = modes[i][2]; };
 const bt = String.fromCharCode(96).repeat(3);
 const sendChat = (t, sub) => { const b = getBox(); if (!b) return; b.focus(); if (b.tagName === 'TEXTAREA') { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(b, t); b.dispatchEvent(new Event('input', { bubbles: true })); } else { document.execCommand('selectAll', false, null); document.execCommand('insertText', false, t); b.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: t })); } if (sub) [250, 650, 1200].forEach(ms => setTimeout(() => { if (!((b.value ?? b.innerText) || '').trim()) return; b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true })); const bTop = b.getBoundingClientRect().top; const btns = [...document.querySelectorAll('button:not([disabled])')].filter(x => !bar.contains(x) && x.offsetParent !== null && !/mic|voice|speech|audio|add|plus|upload/i.test((x.ariaLabel || '') + (x.title || '')) && x.getBoundingClientRect().top > bTop - 50 && x.getBoundingClientRect().left > window.innerWidth * 0.45).sort((a, z) => z.getBoundingClientRect().left - a.getBoundingClientRect().left); const sendBtn = btns.find(x => /send|submit/i.test((x.ariaLabel || '') + (x.title || ''))) || btns[0]; if (sendBtn) ['pointerdown','mousedown','mouseup','click'].forEach(ev => sendBtn.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window }))); }, ms)); };
@@ -80,6 +109,7 @@ function renderCard(b, p) {
     sendChat(nl + 'Tool Output:' + nl + bt + "json" + nl + JSON.stringify(r, null, 2) + nl + bt + nl + 'Continue autonomously:' + " write a 1-sentence progress note and output the next JSON tool block if more steps remain, or summarize if completely done.", state.autoSend);
   }); };
   const mut = ["bash","write_file","edit_file","multi_edit","notebook_edit"].includes(p.tool);
+  if (state.mode === "plan" && mut) { bd.style.display = "block"; bd.textContent = "[Plan Mode] Blocked write/bash. Switch to Auto or Confirm to execute."; return; }
   if (state.mode === "confirm" && mut) { bd.style.display = "block"; bd.textContent = (p.command || p.old_str || p.content || "").slice(0, 200); const y = el("button", { background:"#16a34a", color:"#fff", border:"none", borderRadius:"6px", padding:"4px 10px", marginLeft:"8px", cursor:"pointer" }, "Allow"); y.onclick = () => { bd.style.display = "none"; ex(); }; bd.append(y); } else ex();
 }
 const hideOutputs = () => document.querySelectorAll("div, span, p").forEach(u => {
