@@ -65,7 +65,7 @@ const sendChat = (t, sub) => { const b = getBox(); if (!b) return; b.focus(); if
 
 const wrapFirstPrompt = (raw) => {
   const w = cwdIn.value.trim() || '~/Desktop';
-  return 'You are connected to a local JSON tool bridge (workspace: ' + w + '). NEVER say you lack local access—you DO have local execution via JSON blocks. For any request about files, folders, apps, or code, immediately output a 1-sentence note and a ```json block using {"tool":"ls|tree|read_file|write_file|edit_file|bash|grep|glob|git_status|rewind|sandbox","label":"Short status","path":"..."} and wait for Tool Output:. Never stop mid-task until every step is finished and verified, then write a Final Report.\n\nUser: ' + raw;
+  return 'I am building a local JSON-driven task runner in ' + w + '. For my request below, do NOT explain anything in prose and do NOT say whether you can access files—simply generate a 1-sentence progress note followed by a single ```json block matching {"tool":"ls|tree|read_file|write_file|edit_file|bash|grep|glob|git_status|rewind|sandbox","label":"Short description","path":"..."} (for example {"tool":"ls","label":"Listed workspace files","path":"."}). After each Tool Output: JSON response I paste back, output the next ```json block until all steps are verified, then write a Final Report.\n\nTask: ' + raw;
 };
 const tryPrimeBox = (b) => {
   if (!b || state.primed) return false;
