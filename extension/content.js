@@ -39,7 +39,7 @@ function renderCard(b, p) {
   const fn = (p.path || "").split("/").pop();
   const title = p.label || (p.tool === "read_file" ? "Read " + (fn || "file") : p.tool === "edit_file" ? "Edited " + (fn || "file") : p.tool === "write_file" ? "Wrote " + (fn || "file") : (map[p.tool] || p.tool));
   const cmdTxt = p.tool === "bash" ? "Ran " + (p.command || "").slice(0, 66) : title;
-  let w = b.closest("pre")?.parentElement || b.closest("pre") || b;
+  let w = b; for (let i = 0; i < 6 && w.parentElement && w.parentElement.innerText.length < b.innerText.length + 80; i++) w = w.parentElement;
   let g = null;
   if (!g) {
     const wrap = el("div", { margin:"8px 0", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif", fontSize:"13px", color:"#9aa0a6" }); wrap.className = "la-grp";
