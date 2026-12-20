@@ -1,5 +1,5 @@
 #!/opt/homebrew/bin/node
-const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const fs = require('fs'), path = require('path'), { execSync, execFileSync } = require('child_process');
 const rp = (c, t) => !t ? c : t.startsWith('~/') ? path.join(process.env.HOME, t.slice(2)) : path.isAbsolute(t) ? t : path.join(c, t);
 const bk = (c, f) => { if (fs.existsSync(f)) { const d = path.join(c, '.agent_checkpoints'); fs.mkdirSync(d, { recursive: true }); fs.copyFileSync(f, path.join(d, Date.now() + '_' + path.basename(f) + '.bak')); } };
 const env = { ...process.env, PATH: '/opt/homebrew/bin:/usr/local/bin:' + (process.env.PATH || '') };
